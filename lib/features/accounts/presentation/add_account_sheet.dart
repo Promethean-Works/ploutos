@@ -5,11 +5,8 @@ import '../../../core/money/money.dart';
 import '../../../core/providers.dart';
 import '../domain/account_models.dart';
 
-Future<void> showAddAccountSheet(BuildContext context) => showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => const AddAccountSheet(),
-    );
+Future<void> showAddAccountSheet(BuildContext context) =>
+    showModalBottomSheet(context: context, isScrollControlled: true, builder: (_) => const AddAccountSheet());
 
 const supportedCurrencies = ['EUR', 'USD', 'GBP', 'CHF', 'CAD', 'BRL', 'JPY'];
 
@@ -46,10 +43,10 @@ class _AddAccountSheetState extends ConsumerState<AddAccountSheet> {
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
     setState(() => _saving = true);
-    final balance = _balance.text.trim().isEmpty
-        ? Money.zero(_currency)
-        : Money.tryParse(_balance.text, _currency)!;
-    await ref.read(accountsRepositoryProvider).createManualAccount(
+    final balance = _balance.text.trim().isEmpty ? Money.zero(_currency) : Money.tryParse(_balance.text, _currency)!;
+    await ref
+        .read(accountsRepositoryProvider)
+        .createManualAccount(
           name: _name.text,
           type: _type,
           startingBalance: balance,

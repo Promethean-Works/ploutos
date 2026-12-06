@@ -10,16 +10,14 @@ class AssistantScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Ploutos AI')),
-        body: EmptyState(
-          icon: Icons.auto_awesome_outlined,
-          title: 'Your financial assistant',
-          message: 'Ask about your spending, find subscriptions and get savings suggestions. '
-              'Add an OpenAI, Anthropic, Gemini or Ollama key to enable it.',
-          action: OutlinedButton(
-            onPressed: () => context.push('/settings/keys'),
-            child: const Text('Add an AI key'),
-          ),
-        ),
-      );
+    appBar: AppBar(title: const Text('Ploutos AI')),
+    body: EmptyState(
+      icon: Icons.auto_awesome_outlined,
+      title: 'Your financial assistant',
+      message:
+          'Ask about your spending, find subscriptions and get savings suggestions. '
+          'Add an OpenAI, Anthropic, Gemini or Ollama key to enable it.',
+      action: OutlinedButton(onPressed: () => context.push('/settings/keys'), child: const Text('Add an AI key')),
+    ),
+  );
 }

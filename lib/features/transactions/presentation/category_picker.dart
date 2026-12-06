@@ -24,7 +24,8 @@ class _CategoryPicker extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final groups = ref.watch(categoriesProvider).value ?? const [];
-    final ordered = [...groups]..sort((a, b) {
+    final ordered = [...groups]
+      ..sort((a, b) {
         int rank(String kind) => (kind == 'income') == incoming ? 0 : 1;
         final ka = a.categories.isEmpty ? 'expense' : a.categories.first.kind;
         final kb = b.categories.isEmpty ? 'expense' : b.categories.first.kind;

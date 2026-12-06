@@ -14,8 +14,7 @@ class CategoriesRepository {
         _db.categories,
         _db.categories.groupId.equalsExp(_db.categoryGroups.id) & _db.categories.isArchived.equals(false),
       ),
-    ])
-      ..orderBy([OrderingTerm.asc(_db.categoryGroups.sortOrder), OrderingTerm.asc(_db.categories.sortOrder)]);
+    ])..orderBy([OrderingTerm.asc(_db.categoryGroups.sortOrder), OrderingTerm.asc(_db.categories.sortOrder)]);
     return q.watch().map((rows) {
       final out = <String, CategoryGroupWithCategories>{};
       for (final r in rows) {

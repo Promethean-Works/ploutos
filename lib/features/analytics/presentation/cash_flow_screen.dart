@@ -34,8 +34,11 @@ class CashFlowScreen extends ConsumerWidget {
               ),
               SizedBox(
                 width: 160,
-                child: Text(DateFormat.yMMMM().format(month),
-                    textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
+                child: Text(
+                  DateFormat.yMMMM().format(month),
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
               ),
               IconButton(
                 tooltip: 'Next month',
@@ -45,7 +48,10 @@ class CashFlowScreen extends ConsumerWidget {
             ],
           ),
           statement.when(
-            loading: () => const Padding(padding: EdgeInsets.all(48), child: Center(child: CircularProgressIndicator())),
+            loading: () => const Padding(
+              padding: EdgeInsets.all(48),
+              child: Center(child: CircularProgressIndicator()),
+            ),
             error: (e, _) => Text('Could not compute: $e'),
             data: (s) => _Statement(s),
           ),
@@ -84,16 +90,20 @@ class _Statement extends StatelessWidget {
                 Row(
                   children: [
                     Expanded(
-                      child: Column(children: [
-                        Text('Earned', style: muted),
-                        AmountText(s.earned),
-                      ]),
+                      child: Column(
+                        children: [
+                          Text('Earned', style: muted),
+                          AmountText(s.earned),
+                        ],
+                      ),
                     ),
                     Expanded(
-                      child: Column(children: [
-                        Text('Spent', style: muted),
-                        AmountText(-s.spent),
-                      ]),
+                      child: Column(
+                        children: [
+                          Text('Spent', style: muted),
+                          AmountText(-s.spent),
+                        ],
+                      ),
                     ),
                   ],
                 ),
@@ -102,10 +112,18 @@ class _Statement extends StatelessWidget {
                   borderRadius: BorderRadius.circular(4),
                   child: SizedBox(
                     height: 6,
-                    child: Row(children: [
-                      Expanded(flex: earnedFlex, child: const ColoredBox(color: PloutosColors.inflow, child: SizedBox.expand())),
-                      Expanded(flex: 1000 - earnedFlex, child: const ColoredBox(color: PloutosColors.outflow, child: SizedBox.expand())),
-                    ]),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          flex: earnedFlex,
+                          child: const ColoredBox(color: PloutosColors.inflow, child: SizedBox.expand()),
+                        ),
+                        Expanded(
+                          flex: 1000 - earnedFlex,
+                          child: const ColoredBox(color: PloutosColors.outflow, child: SizedBox.expand()),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],
@@ -141,31 +159,37 @@ class _Line extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(children: [
-                  Expanded(child: Text(l.name)),
-                  AmountText(inflow ? l.total : -l.total),
-                ]),
+                Row(
+                  children: [
+                    Expanded(child: Text(l.name)),
+                    AmountText(inflow ? l.total : -l.total),
+                  ],
+                ),
                 const SizedBox(height: 6),
-                Row(children: [
-                  Expanded(
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(3),
-                      child: LinearProgressIndicator(
-                        value: l.share,
-                        minHeight: 4,
-                        color: color,
-                        backgroundColor: PloutosColors.surfaceHigh,
+                Row(
+                  children: [
+                    Expanded(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(3),
+                        child: LinearProgressIndicator(
+                          value: l.share,
+                          minHeight: 4,
+                          color: color,
+                          backgroundColor: PloutosColors.surfaceHigh,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  SizedBox(
-                    width: 44,
-                    child: Text('${(l.share * 100).toStringAsFixed(1)}%',
+                    const SizedBox(width: 8),
+                    SizedBox(
+                      width: 44,
+                      child: Text(
+                        '${(l.share * 100).toStringAsFixed(1)}%',
                         textAlign: TextAlign.end,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: PloutosColors.mutedInk)),
-                  ),
-                ]),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: PloutosColors.mutedInk),
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),

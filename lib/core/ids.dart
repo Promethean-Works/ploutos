@@ -6,5 +6,4 @@ const _uuid = Uuid();
 String newId() => _uuid.v7();
 
 /// 'YYYY-MM' key for [date], used by budget allocations.
-String monthKey(DateTime date) =>
-    '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}';
+String monthKey(DateTime date) => '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}';

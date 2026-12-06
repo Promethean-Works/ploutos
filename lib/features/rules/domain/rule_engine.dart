@@ -22,12 +22,7 @@ abstract final class RuleEngine {
     return null;
   }
 
-  static bool matches(
-    CategoryRule r, {
-    required String payee,
-    required String description,
-    required int amountMinor,
-  }) {
+  static bool matches(CategoryRule r, {required String payee, required String description, required int amountMinor}) {
     final abs = amountMinor.abs();
     if (r.minAmountMinor != null && abs < r.minAmountMinor!) return false;
     if (r.maxAmountMinor != null && abs > r.maxAmountMinor!) return false;

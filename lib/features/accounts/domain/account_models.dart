@@ -14,12 +14,11 @@ enum AccountType {
 
   /// Value stored in `accounts.type`.
   String get dbValue => switch (this) {
-        AccountType.creditCard => 'credit_card',
-        _ => name,
-      };
+    AccountType.creditCard => 'credit_card',
+    _ => name,
+  };
 
-  static AccountType fromDb(String v) =>
-      values.firstWhere((t) => t.dbValue == v, orElse: () => AccountType.checking);
+  static AccountType fromDb(String v) => values.firstWhere((t) => t.dbValue == v, orElse: () => AccountType.checking);
 
   /// Liabilities carry negative balances (money owed).
   bool get isLiability => this == AccountType.creditCard || this == AccountType.loan;

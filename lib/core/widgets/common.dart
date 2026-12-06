@@ -19,10 +19,10 @@ class AmountText extends StatelessWidget {
     final color = neutral
         ? null
         : amount.isNegative
-            ? PloutosColors.outflow
-            : amount.isZero
-                ? null
-                : PloutosColors.inflow;
+        ? PloutosColors.outflow
+        : amount.isZero
+        ? null
+        : PloutosColors.inflow;
     return Text(
       amount.format(signed: signed),
       style: (style ?? Theme.of(context).textTheme.bodyLarge)?.copyWith(
@@ -41,23 +41,20 @@ class SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(4, 20, 4, 8),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                text.toUpperCase(),
-                style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: PloutosColors.mutedInk,
-                      letterSpacing: 1.1,
-                      fontWeight: FontWeight.w600,
-                    ),
-              ),
-            ),
-            ?trailing,
-          ],
+    padding: const EdgeInsets.fromLTRB(4, 20, 4, 8),
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(
+            text.toUpperCase(),
+            style: Theme.of(context).textTheme.labelMedium
+                ?.copyWith(color: PloutosColors.mutedInk, letterSpacing: 1.1, fontWeight: FontWeight.w600),
+          ),
         ),
-      );
+        ?trailing,
+      ],
+    ),
+  );
 }
 
 class EmptyState extends StatelessWidget {
@@ -69,21 +66,23 @@ class EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 48, color: PloutosColors.gold),
-              const SizedBox(height: 16),
-              Text(title, style: Theme.of(context).textTheme.titleLarge, textAlign: TextAlign.center),
-              const SizedBox(height: 8),
-              Text(message,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: PloutosColors.mutedInk)),
-              if (action != null) ...[const SizedBox(height: 24), action!],
-            ],
+    child: Padding(
+      padding: const EdgeInsets.all(32),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 48, color: PloutosColors.gold),
+          const SizedBox(height: 16),
+          Text(title, style: Theme.of(context).textTheme.titleLarge, textAlign: TextAlign.center),
+          const SizedBox(height: 8),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: PloutosColors.mutedInk),
           ),
-        ),
-      );
+          if (action != null) ...[const SizedBox(height: 24), action!],
+        ],
+      ),
+    ),
+  );
 }
