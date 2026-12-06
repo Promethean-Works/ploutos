@@ -2,15 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/database/app_database.dart' show manualInstitutionId;
 import '../../../core/money/money.dart';
 import '../../../core/providers.dart';
+import '../../accounts/domain/account_models.dart';
 import 'category_picker.dart';
 
-Future<void> showAddTransactionSheet(BuildContext context) => showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => const AddTransactionSheet(),
-    );
+Future<void> showAddTransactionSheet(BuildContext context) =>
+    showModalBottomSheet(context: context, isScrollControlled: true, builder: (_) => const AddTransactionSheet());
 
 class AddTransactionSheet extends ConsumerStatefulWidget {
   const AddTransactionSheet({super.key});
@@ -40,7 +39,7 @@ class _AddTransactionSheetState extends ConsumerState<AddTransactionSheet> {
   }
 
   String get _currency {
-    final accounts = ref.read(accountsProvider).value ?? const [];
+    final accounts = ref.read(accountsProvider).value ?? const <AccountView>[];
     return accounts.firstWhere((a) => a.account.id == _accountId, orElse: () => accounts.first).account.currency;
   }
 
@@ -48,7 +47,9 @@ class _AddTransactionSheetState extends ConsumerState<AddTransactionSheet> {
     if (!_form.currentState!.validate()) return;
     setState(() => _saving = true);
     final parsed = Money.tryParse(_amount.text, _currency)!.abs();
-    await ref.read(transactionsRepositoryProvider).addManual(
+    await ref
+        .read(transactionsRepositoryProvider)
+        .addManual(
           accountId: _accountId!,
           bookedOn: _date,
           amount: _isExpense ? -parsed : parsed,
@@ -61,7 +62,11 @@ class _AddTransactionSheetState extends ConsumerState<AddTransactionSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final accounts = ref.watch(accountsProvider).value ?? const [];
+    // Synced accounts get their transactions from the bank.
+    final accounts = [
+      for (final a in ref.watch(accountsProvider).value ?? const <AccountView>[])
+        if (a.account.institutionId == manualInstitutionId) a,
+    ];
     _accountId ??= accounts.isEmpty ? null : accounts.first.account.id;
 
     return Padding(

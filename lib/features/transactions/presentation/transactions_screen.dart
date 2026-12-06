@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/database/app_database.dart' show manualInstitutionId;
 import '../../../core/providers.dart';
 import '../../../core/theme/ploutos_theme.dart';
 import '../../../core/widgets/category_icon.dart';
@@ -16,11 +17,13 @@ class TransactionsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final txs = ref.watch(transactionsProvider);
-    final hasAccounts = ref.watch(accountsProvider).value?.isNotEmpty ?? false;
+    final accounts = ref.watch(accountsProvider).value ?? const [];
+    final hasAccounts = accounts.isNotEmpty;
+    final hasManual = accounts.any((a) => a.account.institutionId == manualInstitutionId);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Transactions')),
-      floatingActionButton: hasAccounts
+      floatingActionButton: hasManual
           ? FloatingActionButton(
               tooltip: 'Add transaction',
               onPressed: () => showAddTransactionSheet(context),

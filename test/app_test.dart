@@ -19,13 +19,12 @@ void main() {
   Future<void> pumpApp(WidgetTester tester, {String location = '/home'}) async {
     await tester.binding.setSurfaceSize(const Size(430, 932));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.pumpWidget(ProviderScope(
-      overrides: [
-        databaseProvider.overrideWithValue(db),
-        keyVaultProvider.overrideWithValue(vault),
-      ],
-      child: PloutosApp(initialLocation: location),
-    ));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [databaseProvider.overrideWithValue(db), keyVaultProvider.overrideWithValue(vault)],
+        child: PloutosApp(initialLocation: location, syncOnStart: false),
+      ),
+    );
     await tester.pumpAndSettle();
   }
 

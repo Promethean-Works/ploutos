@@ -22,6 +22,13 @@ class Institutions extends Table {
 
   /// Plaid /transactions/sync cursor.
   TextColumn get syncCursor => text().nullable()();
+
+  /// ISO country of the bank (Enable Banking identifies a bank by name + country).
+  TextColumn get country => text().nullable()();
+  TextColumn get logoUrl => text().nullable()();
+
+  /// Last sync error shown to the user; null when the last sync succeeded.
+  TextColumn get lastError => text().nullable()();
   DateTimeColumn get createdAt => dateTime()();
 
   @override
@@ -30,9 +37,14 @@ class Institutions extends Table {
 
 class Accounts extends Table {
   TextColumn get id => text()();
-  TextColumn get institutionId =>
-      text().references(Institutions, #id, onDelete: KeyAction.cascade)();
+  TextColumn get institutionId => text().references(Institutions, #id, onDelete: KeyAction.cascade)();
+
+  /// Stable provider identity of the account (Enable Banking
+  /// `identification_hash`, Plaid `account_id`); survives re-consent.
   TextColumn get externalId => text().nullable()();
+
+  /// Per-session handle used to call the provider (Enable Banking `uid`).
+  TextColumn get providerRef => text().nullable()();
   TextColumn get name => text()();
 
   /// 'checking' | 'savings' | 'credit_card' | 'cash' | 'investment' | 'loan'
@@ -58,8 +70,8 @@ class Accounts extends Table {
 
   @override
   List<Set<Column>> get uniqueKeys => [
-        {institutionId, externalId},
-      ];
+    {institutionId, externalId},
+  ];
 }
 
 class CategoryGroups extends Table {
@@ -73,8 +85,7 @@ class CategoryGroups extends Table {
 
 class Categories extends Table {
   TextColumn get id => text()();
-  TextColumn get groupId =>
-      text().references(CategoryGroups, #id, onDelete: KeyAction.cascade)();
+  TextColumn get groupId => text().references(CategoryGroups, #id, onDelete: KeyAction.cascade)();
   TextColumn get name => text()();
 
   /// 'expense' | 'income'
@@ -91,8 +102,7 @@ class Categories extends Table {
 
 /// Money assigned to an expense category for one month (envelope budgeting).
 class BudgetAllocations extends Table {
-  TextColumn get categoryId =>
-      text().references(Categories, #id, onDelete: KeyAction.cascade)();
+  TextColumn get categoryId => text().references(Categories, #id, onDelete: KeyAction.cascade)();
 
   /// 'YYYY-MM'
   TextColumn get month => text().withLength(min: 7, max: 7)();
@@ -104,8 +114,7 @@ class BudgetAllocations extends Table {
 
 class Transactions extends Table {
   TextColumn get id => text()();
-  TextColumn get accountId =>
-      text().references(Accounts, #id, onDelete: KeyAction.cascade)();
+  TextColumn get accountId => text().references(Accounts, #id, onDelete: KeyAction.cascade)();
 
   /// Provider transaction id; unique per account so re-syncs never duplicate.
   TextColumn get externalId => text().nullable()();
@@ -114,9 +123,7 @@ class Transactions extends Table {
   TextColumn get currency => text().withLength(min: 3, max: 3)();
   TextColumn get payee => text()();
   TextColumn get description => text().withDefault(const Constant(''))();
-  TextColumn get categoryId => text()
-      .nullable()
-      .references(Categories, #id, onDelete: KeyAction.setNull)();
+  TextColumn get categoryId => text().nullable().references(Categories, #id, onDelete: KeyAction.setNull)();
 
   /// 'booked' | 'pending'
   TextColumn get status => text().withDefault(const Constant('booked'))();
@@ -135,8 +142,8 @@ class Transactions extends Table {
 
   @override
   List<Set<Column>> get uniqueKeys => [
-        {accountId, externalId},
-      ];
+    {accountId, externalId},
+  ];
 }
 
 /// Deterministic categorisation rules, applied before any AI suggestion.
@@ -154,8 +161,7 @@ class CategoryRules extends Table {
   /// Optional amount bounds (absolute value, minor units).
   IntColumn get minAmountMinor => integer().nullable()();
   IntColumn get maxAmountMinor => integer().nullable()();
-  TextColumn get categoryId =>
-      text().references(Categories, #id, onDelete: KeyAction.cascade)();
+  TextColumn get categoryId => text().references(Categories, #id, onDelete: KeyAction.cascade)();
   BoolColumn get isEnabled => boolean().withDefault(const Constant(true))();
 
   @override

@@ -21,6 +21,7 @@ flutter test
 flutter run
 ```
 
+To connect European banks see [docs/enable-banking.md](docs/enable-banking.md).
 See [docs/plan.md](docs/plan.md) for the roadmap and [docs/architecture.md](docs/architecture.md) for the code layout.
 
 ## Licence

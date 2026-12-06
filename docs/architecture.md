@@ -19,6 +19,9 @@ lib/
     router.dart          go_router with a five-tab StatefulShellRoute
   features/
     accounts/            accounts, balances, net worth, Home screen
+    banking/             bank sync: provider-neutral models and BankSyncStore; enable_banking/
+                         (RS256 JWT signer, HTTP client, JSON mapper, connector); connect and
+                         connections screens
     transactions/        ledger, manual entry, category picker, cash-flow statement
     categories/          category groups and categories
     rules/               deterministic categorisation rule engine
@@ -44,8 +47,8 @@ logic, `presentation/` screens that read providers and never touch the database 
 
 | Table | Purpose |
 |---|---|
-| `institutions` | a bank connection (Enable Banking session, Plaid Item) or the built-in `manual` one; consent expiry, sync cursor |
-| `accounts` | checking, savings, credit card, cash, investment, loan; opening balance, bank-reported balance, credit limit |
+| `institutions` | a bank connection (Enable Banking session, Plaid Item) or the built-in `manual` one; country, logo, consent expiry, last sync and last error, sync cursor |
+| `accounts` | checking, savings, credit card, cash, investment, loan; opening balance, bank-reported balance, credit limit; `external_id` (stable provider identity, e.g. Enable Banking `identification_hash`) and `provider_ref` (per-session `uid`) |
 | `category_groups`, `categories` | income and expense categories, seeded on create |
 | `budget_allocations` | amount assigned per category per month (`YYYY-MM`) |
 | `transactions` | signed minor-unit amount, booked/pending, category and its source (user/rule/ai), transfer pairing; unique `(account_id, external_id)` |
@@ -65,4 +68,24 @@ expense category as spending (so refunds reduce spending), uncategorised ones go
 | `/budget` | envelope budget |
 | `/analytics` | earned vs spent |
 | `/ai` | Ploutos AI |
+| `/connections`, `/connect` | bank connections, connect a bank (full screen) |
 | `/settings`, `/settings/keys` | settings, BYOK keys (full screen) |
+
+## Bank sync
+
+Each provider adapter maps its payloads to `BankAccount` / `BankTransaction` (signed minor-unit
+amounts, booked or pending) and hands them to `BankSyncStore`, which is idempotent:
+
+- accounts are matched by `(institution, external_id)`; user edits (name, order) are kept;
+- booked transactions are upserted by `(account, external_id)`, keeping the user's category and notes;
+  booked rows without a bank reference get a deterministic `syn:` hash id;
+- pending transactions are replaced on every sync (banks re-issue them when they book);
+- new transactions go through the rule engine.
+
+Enable Banking flow: `startConnect` signs a JWT with the user's key, calls `POST /auth` and stores
+the pending `state` in the vault (it survives the app being killed while the user is in the bank
+app). The bank redirects to `site/callback/` (GitHub Pages), which opens
+`ploutos://callback/enable-banking?code&state`. `app_links` delivers the link (Flutter's own deep
+linking is disabled), and `completeConnect` checks `state`, creates the session, stores accounts and
+runs the first sync. `syncDue` runs on app start and resume, at most every 6 hours per connection.
+See [enable-banking.md](enable-banking.md) for the user setup.
