@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../features/accounts/presentation/home_screen.dart';
 import '../features/analytics/presentation/cash_flow_screen.dart';
 import '../features/assistant/presentation/assistant_screen.dart';
+import '../features/banking/presentation/choose_provider_screen.dart';
 import '../features/banking/presentation/connect_bank_screen.dart';
 import '../features/banking/presentation/connections_screen.dart';
 import '../features/budget/presentation/budget_screen.dart';
@@ -38,7 +39,14 @@ GoRouter buildRouter({String initialLocation = '/home'}) {
         ],
       ),
       GoRoute(path: '/connections', parentNavigatorKey: rootKey, builder: (_, _) => const ConnectionsScreen()),
-      GoRoute(path: '/connect', parentNavigatorKey: rootKey, builder: (_, _) => const ConnectBankScreen()),
+      GoRoute(
+        path: '/connect',
+        parentNavigatorKey: rootKey,
+        builder: (_, _) => const ChooseProviderScreen(),
+        routes: [
+          GoRoute(path: 'enable-banking', parentNavigatorKey: rootKey, builder: (_, _) => const ConnectBankScreen()),
+        ],
+      ),
       GoRoute(
         path: '/settings',
         parentNavigatorKey: rootKey,

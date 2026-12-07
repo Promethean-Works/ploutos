@@ -5,7 +5,6 @@ import 'package:crypto/crypto.dart';
 import '../../../../core/money/money.dart';
 import '../../../accounts/domain/account_models.dart';
 import '../../domain/bank_models.dart';
-import 'enable_banking_client.dart';
 
 /// Pure mapping from Enable Banking JSON to provider-neutral models.
 abstract final class EnableBankingMapper {

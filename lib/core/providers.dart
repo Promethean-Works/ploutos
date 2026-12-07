@@ -4,7 +4,10 @@ import 'package:http/http.dart' as http;
 
 import '../features/accounts/data/accounts_repository.dart';
 import '../features/accounts/domain/account_models.dart';
+import '../features/banking/data/banking_service.dart';
 import '../features/banking/data/enable_banking/enable_banking_connector.dart';
+import '../features/banking/data/plaid/plaid_connector.dart';
+import '../features/banking/data/plaid/plaid_link_launcher.dart';
 import '../features/categories/data/categories_repository.dart';
 import '../features/transactions/data/transactions_repository.dart';
 import '../features/transactions/domain/transaction_models.dart';
@@ -38,6 +41,25 @@ final enableBankingProvider = Provider(
     db: ref.watch(databaseProvider),
     vault: ref.watch(keyVaultProvider),
     httpClient: ref.watch(httpClientProvider),
+  ),
+);
+
+final plaidProvider = Provider(
+  (ref) => PlaidConnector(
+    db: ref.watch(databaseProvider),
+    vault: ref.watch(keyVaultProvider),
+    httpClient: ref.watch(httpClientProvider),
+  ),
+);
+
+/// Opens Plaid Link; overridden with a fake in tests.
+final plaidLinkLauncherProvider = Provider<PlaidLinkLauncher>((ref) => const NativePlaidLinkLauncher());
+
+final bankingServiceProvider = Provider(
+  (ref) => BankingService(
+    db: ref.watch(databaseProvider),
+    enableBanking: ref.watch(enableBankingProvider),
+    plaid: ref.watch(plaidProvider),
   ),
 );
 

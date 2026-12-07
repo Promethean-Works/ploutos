@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -8,6 +10,7 @@ import '../../../core/providers.dart';
 import '../../../core/theme/ploutos_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../data/enable_banking/enable_banking_connector.dart';
+import '../data/plaid/plaid_connector.dart';
 import '../domain/bank_models.dart';
 import 'connect_bank_screen.dart';
 
@@ -32,7 +35,7 @@ class ConnectionsScreen extends ConsumerWidget {
             ? EmptyState(
                 icon: Icons.account_balance_outlined,
                 title: 'No banks connected',
-                message: 'Connect a European bank with your Enable Banking keys to import accounts and transactions automatically.',
+                message: 'Connect a bank with your own Plaid or Enable Banking keys to import accounts and transactions automatically.',
                 action: FilledButton.icon(
                   onPressed: () => context.push('/connect'),
                   icon: const Icon(Icons.add_link),
@@ -65,8 +68,32 @@ class _ConnectionCardState extends ConsumerState<ConnectionCard> {
     setState(() => _syncing = true);
     final messenger = ScaffoldMessenger.of(context);
     try {
-      final r = await ref.read(enableBankingProvider).sync(widget.institution.id);
+      final r = await ref.read(bankingServiceProvider).sync(widget.institution);
       messenger.showSnackBar(SnackBar(content: Text('Synced: ${r.inserted} new, ${r.updated} updated')));
+    } on BankSyncException catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(e.message)));
+    } finally {
+      if (mounted) setState(() => _syncing = false);
+    }
+  }
+
+  Future<void> _reconnect() async {
+    final inst = widget.institution;
+    if (inst.provider != PlaidConnector.provider) {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => ConnectBankScreen(reconnectInstitutionId: inst.id, reconnectBankName: inst.name),
+        ),
+      );
+      return;
+    }
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _syncing = true);
+    try {
+      final done = await ref
+          .read(plaidProvider)
+          .reconnect(inst.id, ref.read(plaidLinkLauncherProvider), android: Platform.isAndroid);
+      if (done) messenger.showSnackBar(const SnackBar(content: Text('Bank reconnected')));
     } on BankSyncException catch (e) {
       messenger.showSnackBar(SnackBar(content: Text(e.message)));
     } finally {
@@ -87,7 +114,7 @@ class _ConnectionCardState extends ConsumerState<ConnectionCard> {
         ],
       ),
     );
-    if (ok ?? false) await ref.read(enableBankingProvider).disconnect(inst.id);
+    if (ok ?? false) await ref.read(bankingServiceProvider).disconnect(inst);
   }
 
   @override
@@ -142,14 +169,7 @@ class _ConnectionCardState extends ConsumerState<ConnectionCard> {
               spacing: 4,
               children: [
                 TextButton(onPressed: _remove, child: const Text('Remove')),
-                TextButton(
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => ConnectBankScreen(reconnectInstitutionId: inst.id, reconnectBankName: inst.name),
-                    ),
-                  ),
-                  child: const Text('Reconnect'),
-                ),
+                TextButton(onPressed: _reconnect, child: const Text('Reconnect')),
                 OutlinedButton.icon(
                   onPressed: _syncing || expired ? null : _sync,
                   icon: _syncing

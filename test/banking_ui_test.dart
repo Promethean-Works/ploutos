@@ -101,7 +101,7 @@ void main() {
   });
 
   testWidgets('connect screen lists and filters banks', (tester) async {
-    await pump(tester, location: '/connect');
+    await pump(tester, location: '/connect/enable-banking');
     expect(find.text('Millennium BCP'), findsOneWidget);
     expect(find.text('Caixa Geral'), findsOneWidget);
     await tester.enterText(find.widgetWithText(TextField, 'Search banks'), 'caixa');

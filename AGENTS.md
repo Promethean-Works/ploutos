@@ -38,7 +38,7 @@ flutter test
 |---|---|
 | Plan or pick up a milestone | `docs/plan.md` |
 | Change structure, state or tables | `docs/architecture.md` |
-| Touch bank sync | `docs/architecture.md` (Bank sync), `docs/enable-banking.md` |
+| Touch bank sync | `docs/architecture.md` (Bank sync), `docs/enable-banking.md`, `docs/plaid.md` |
 
 ## Definition of done
 

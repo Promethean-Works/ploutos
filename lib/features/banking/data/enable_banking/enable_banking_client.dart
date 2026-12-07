@@ -5,8 +5,6 @@ import 'package:http/http.dart' as http;
 import '../../domain/bank_models.dart';
 import 'enable_banking_jwt.dart';
 
-typedef Json = Map<String, dynamic>;
-
 /// Thin HTTP client for the Enable Banking Account Information API.
 /// Returns raw JSON; mapping lives in `EnableBankingMapper`.
 class EnableBankingClient {

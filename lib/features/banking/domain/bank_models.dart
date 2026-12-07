@@ -1,6 +1,8 @@
 import '../../../core/money/money.dart';
 import '../../accounts/domain/account_models.dart';
 
+typedef Json = Map<String, dynamic>;
+
 /// Provider-neutral account, as every bank adapter reports it.
 class BankAccount {
   const BankAccount({
@@ -38,7 +40,12 @@ class BankTransaction {
     required this.payee,
     required this.description,
     required this.status,
+    this.categoryHint,
   });
+
+  /// Ploutos category id suggested by the provider's own categorisation;
+  /// used only when no user rule matches.
+  final String? categoryHint;
 
   /// Stable per account for booked transactions; null when the bank gives
   /// no reference (typical for pending ones).
