@@ -58,7 +58,7 @@ class _PloutosAppState extends ConsumerState<PloutosApp> with WidgetsBindingObse
 
   Future<void> _syncDue() async {
     try {
-      await ref.read(enableBankingProvider).syncDue();
+      await ref.read(bankingServiceProvider).syncDue();
     } catch (_) {
       // Errors are recorded on each connection and shown in Bank connections.
     }

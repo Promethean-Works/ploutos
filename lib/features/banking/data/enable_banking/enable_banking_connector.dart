@@ -225,25 +225,6 @@ class EnableBankingConnector {
     }
   }
 
-  /// Syncs every Enable Banking connection last synced more than
-  /// [minInterval] ago (banks allow few unattended refreshes per day).
-  /// Errors are recorded on the connection, not thrown.
-  Future<Map<String, Object>> syncDue({Duration minInterval = const Duration(hours: 6)}) async {
-    final results = <String, Object>{};
-    if (!await isConfigured()) return results;
-    final list = await (_db.select(_db.institutions)..where((i) => i.provider.equals(provider))).get();
-    for (final inst in list) {
-      final last = inst.lastSyncedAt;
-      if (last != null && _now().difference(last) < minInterval) continue;
-      try {
-        results[inst.id] = await sync(inst.id);
-      } on BankSyncException catch (e) {
-        results[inst.id] = e;
-      }
-    }
-    return results;
-  }
-
   /// Ends the bank consent and deletes the connection with its accounts and
   /// transactions.
   Future<void> disconnect(String institutionId) async {

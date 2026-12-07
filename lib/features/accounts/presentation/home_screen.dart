@@ -87,7 +87,7 @@ class HomeScreen extends ConsumerWidget {
 
           return RefreshIndicator(
             onRefresh: () async {
-              final results = await ref.read(enableBankingProvider).syncDue(minInterval: Duration.zero);
+              final results = await ref.read(bankingServiceProvider).syncDue(force: true);
               final failed = results.values.whereType<BankSyncException>().toList();
               if (context.mounted && failed.isNotEmpty) {
                 ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(failed.first.message)));

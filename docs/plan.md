@@ -28,7 +28,7 @@ Settings (keys, backup, rules, about) opens from the Home app bar.
 | 2 | Transactions: grouped by day, search, uncategorised highlight, category picker | M0 ✅ |
 | 3 | Keys (BYOK): Enable Banking, Plaid, AI provider | M0 ✅ |
 | 4 | Analytics: earned vs spent per category and the net result, by month | M0 ✅ |
-| 5 | Connect bank: bank search by country, consent in the browser, reconnect before expiry | M1 ✅ (Enable Banking) |
+| 5 | Connect bank: choose Plaid or Enable Banking, bank search, consent, reconnect | M1 ✅ |
 | 6 | Bank connections: sync status, last sync, consent expiry, sync / reconnect / remove | M1 ✅ |
 | 7 | Rules: IF payee/description/amount THEN category | M1 |
 | 8 | Envelope budget: Ready to Assign, assigned / remaining per category, overspent warning | M2 |
@@ -50,7 +50,7 @@ Settings (keys, backup, rules, about) opens from the Home app bar.
 - Tests: money parsing and arithmetic, encryption at rest, balances, de-duplication, rules, statement,
   widget smoke tests.
 
-### M1 – Bank sync (Enable Banking ✅; Plaid, CSV import, rules screen next)
+### M1 – Bank sync (Enable Banking ✅, Plaid ✅; CSV import and rules screen next)
 
 - **Enable Banking** (EU/EEA PSD2): RS256 JWT signed on device with the user's private key; list banks
   (`/aspsps`), start authorisation (`/auth`) with the `ploutos://callback` deep link, create session
@@ -95,5 +95,8 @@ Settings (keys, backup, rules, about) opens from the Home app bar.
   payoff date.
 - Encrypted backup and restore to a file (share sheet / Files), plus CSV and OFX export.
 - App lock with biometrics.
+- iOS Universal Link for Plaid OAuth banks: Associated Domains entitlement (Apple Team ID) and an
+  `apple-app-site-association` file on the Promethean Works domain; set
+  `PlaidConnector.iosRedirectUri` and document the URI users register in their Plaid dashboard.
 - Release: Google Play, F-Droid (reproducible build), App Store / TestFlight; website on the
   Promethean Works site.

@@ -63,7 +63,7 @@ class BankSyncStore {
   /// previous pending set, since banks re-issue them when they book.
   Future<({int inserted, int updated})> applyTransactions(String accountId, List<BankTransaction> txs) =>
       _db.transaction(() async {
-        final rules = await _db.select(_db.categoryRules).get();
+        final cat = await _categorizer();
         await (_db.delete(
           _db.transactions,
         )..where((t) => t.accountId.equals(accountId) & t.status.equals('pending'))).go();
@@ -102,12 +102,7 @@ class BankSyncStore {
           }
           if (t.status == BankTransactionStatus.pending && ext != null && byExternal.containsKey(ext)) continue;
 
-          final categoryId = RuleEngine.categorize(
-            rules,
-            payee: t.payee,
-            description: t.description,
-            amountMinor: t.amount.minor,
-          );
+          final (categoryId, source) = cat(t);
           await _db
               .into(_db.transactions)
               .insert(
@@ -123,7 +118,7 @@ class BankSyncStore {
                   description: Value(t.description),
                   status: Value(t.status.name),
                   categoryId: Value(categoryId),
-                  categorySource: Value(categoryId == null ? 'none' : 'rule'),
+                  categorySource: Value(source),
                   createdAt: DateTime.now(),
                 ),
               );
@@ -131,6 +126,87 @@ class BankSyncStore {
         }
         return (inserted: inserted, updated: updated);
       });
+
+  /// Applies an incremental change set (Plaid `/transactions/sync`), where
+  /// every transaction, pending or booked, has a stable id.
+  /// [upserts] pairs a local account id with a transaction; [removed] are
+  /// provider transaction ids to delete.
+  Future<({int inserted, int updated, int removed})> applyIncremental({
+    required List<(String accountId, BankTransaction tx)> upserts,
+    required Iterable<String> removed,
+    required Iterable<String> accountIds,
+  }) => _db.transaction(() async {
+    final cat = await _categorizer();
+    final ids = accountIds.toList();
+    var deleted = 0;
+    final removedList = removed.toList();
+    if (removedList.isNotEmpty && ids.isNotEmpty) {
+      deleted = await (_db.delete(
+        _db.transactions,
+      )..where((t) => t.accountId.isIn(ids) & t.externalId.isIn(removedList))).go();
+    }
+    var inserted = 0, updated = 0;
+    for (final (accountId, t) in upserts) {
+      final ext = t.externalId;
+      if (ext == null) continue;
+      final found = await (_db.select(
+        _db.transactions,
+      )..where((r) => r.accountId.equals(accountId) & r.externalId.equals(ext))).getSingleOrNull();
+      if (found != null) {
+        await (_db.update(_db.transactions)..where((r) => r.id.equals(found.id))).write(
+          TransactionsCompanion(
+            amountMinor: Value(t.amount.minor),
+            currency: Value(t.amount.currency),
+            bookedOn: Value(t.bookedOn),
+            payee: Value(t.payee),
+            description: Value(t.description),
+            status: Value(t.status.name),
+          ),
+        );
+        updated++;
+        continue;
+      }
+      final (categoryId, source) = cat(t);
+      await _db
+          .into(_db.transactions)
+          .insert(
+            TransactionsCompanion.insert(
+              id: newId(),
+              accountId: accountId,
+              externalId: Value(ext),
+              bookedOn: t.bookedOn,
+              amountMinor: t.amount.minor,
+              currency: t.amount.currency,
+              payee: t.payee,
+              description: Value(t.description),
+              status: Value(t.status.name),
+              categoryId: Value(categoryId),
+              categorySource: Value(source),
+              createdAt: DateTime.now(),
+            ),
+          );
+      inserted++;
+    }
+    return (inserted: inserted, updated: updated, removed: deleted);
+  });
+
+  /// Rules first, then the provider's hint if that category still exists.
+  Future<(String?, String) Function(BankTransaction)> _categorizer() async {
+    final rules = await _db.select(_db.categoryRules).get();
+    final valid = {for (final c in await _db.select(_db.categories).get()) c.id};
+    return (BankTransaction t) {
+      final byRule = RuleEngine.categorize(
+        rules,
+        payee: t.payee,
+        description: t.description,
+        amountMinor: t.amount.minor,
+      );
+      if (byRule != null) return (byRule, 'rule');
+      final hint = t.categoryHint;
+      if (hint != null && valid.contains(hint)) return (hint, 'bank');
+      return (null, 'none');
+    };
+  }
 
   /// Latest booked date for [accountId], to choose the next sync window.
   Future<DateTime?> lastBookedOn(String accountId) async {

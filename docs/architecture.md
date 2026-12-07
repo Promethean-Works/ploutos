@@ -19,9 +19,10 @@ lib/
     router.dart          go_router with a five-tab StatefulShellRoute
   features/
     accounts/            accounts, balances, net worth, Home screen
-    banking/             bank sync: provider-neutral models and BankSyncStore; enable_banking/
-                         (RS256 JWT signer, HTTP client, JSON mapper, connector); connect and
-                         connections screens
+    banking/             bank sync: provider-neutral models, BankSyncStore, BankingService
+                         (routes sync/remove per provider); enable_banking/ (RS256 JWT signer,
+                         client, mapper, connector); plaid/ (client, mapper, connector, Link
+                         launcher); provider chooser, bank list and connections screens
     transactions/        ledger, manual entry, category picker, cash-flow statement
     categories/          category groups and categories
     rules/               deterministic categorisation rule engine
@@ -68,7 +69,8 @@ expense category as spending (so refunds reduce spending), uncategorised ones go
 | `/budget` | envelope budget |
 | `/analytics` | earned vs spent |
 | `/ai` | Ploutos AI |
-| `/connections`, `/connect` | bank connections, connect a bank (full screen) |
+| `/connections` | bank connections |
+| `/connect`, `/connect/enable-banking` | choose Plaid or Enable Banking, European bank list |
 | `/settings`, `/settings/keys` | settings, BYOK keys (full screen) |
 
 ## Bank sync
@@ -80,12 +82,24 @@ amounts, booked or pending) and hands them to `BankSyncStore`, which is idempote
 - booked transactions are upserted by `(account, external_id)`, keeping the user's category and notes;
   booked rows without a bank reference get a deterministic `syn:` hash id;
 - pending transactions are replaced on every sync (banks re-issue them when they book);
-- new transactions go through the rule engine.
+- new transactions are categorised by the rule engine first, then by the provider's own category
+  (`category_source = 'bank'`, only if that category still exists);
+- `applyIncremental` handles Plaid's change sets (added / modified / removed, stable ids for pending
+  and posted transactions).
+
+`BankingService.syncDue` runs on app start and resume: Enable Banking at most every 6 hours (PSD2
+refresh quotas), Plaid at most hourly.
+
+Plaid flow: `PlaidConnector.connect` creates a Link token with the user's keys (adding the Android
+package name on Android), opens Link through `PlaidLinkLauncher` (`plaid_flutter`; faked in tests),
+exchanges the public token, stores the access token in the vault and syncs with the stored
+`/transactions/sync` cursor, restarting the page loop if Plaid reports a mutation. Reconnect uses Link
+update mode. See [plaid.md](plaid.md).
 
 Enable Banking flow: `startConnect` signs a JWT with the user's key, calls `POST /auth` and stores
 the pending `state` in the vault (it survives the app being killed while the user is in the bank
 app). The bank redirects to `site/callback/` (GitHub Pages), which opens
 `ploutos://callback/enable-banking?code&state`. `app_links` delivers the link (Flutter's own deep
 linking is disabled), and `completeConnect` checks `state`, creates the session, stores accounts and
-runs the first sync. `syncDue` runs on app start and resume, at most every 6 hours per connection.
+runs the first sync.
 See [enable-banking.md](enable-banking.md) for the user setup.

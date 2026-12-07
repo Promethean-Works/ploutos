@@ -128,7 +128,7 @@ class Transactions extends Table {
   /// 'booked' | 'pending'
   TextColumn get status => text().withDefault(const Constant('booked'))();
 
-  /// 'none' | 'user' | 'rule' | 'ai'
+  /// 'none' | 'user' | 'rule' | 'bank' | 'ai'
   TextColumn get categorySource => text().withDefault(const Constant('none'))();
 
   /// Id of the matching transaction on the other side of a transfer between
