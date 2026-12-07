@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -22,7 +23,16 @@ class TransactionsScreen extends ConsumerWidget {
     final hasManual = accounts.any((a) => a.account.institutionId == manualInstitutionId);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Transactions')),
+      appBar: AppBar(
+        title: const Text('Transactions'),
+        actions: [
+          IconButton(
+            tooltip: 'Import CSV',
+            icon: const Icon(Icons.upload_file_outlined),
+            onPressed: () => context.push('/import'),
+          ),
+        ],
+      ),
       floatingActionButton: hasManual
           ? FloatingActionButton(
               tooltip: 'Add transaction',

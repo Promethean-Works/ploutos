@@ -9,6 +9,7 @@ import '../features/banking/data/enable_banking/enable_banking_connector.dart';
 import '../features/banking/data/plaid/plaid_connector.dart';
 import '../features/banking/data/plaid/plaid_link_launcher.dart';
 import '../features/categories/data/categories_repository.dart';
+import '../features/import/data/csv_import_service.dart';
 import '../features/transactions/data/transactions_repository.dart';
 import '../features/transactions/domain/transaction_models.dart';
 import 'database/app_database.dart';
@@ -29,6 +30,7 @@ final baseCurrencyProvider = Provider<String>((ref) => 'EUR');
 final accountsRepositoryProvider = Provider((ref) => AccountsRepository(ref.watch(databaseProvider)));
 final transactionsRepositoryProvider = Provider((ref) => TransactionsRepository(ref.watch(databaseProvider)));
 final categoriesRepositoryProvider = Provider((ref) => CategoriesRepository(ref.watch(databaseProvider)));
+final csvImportServiceProvider = Provider((ref) => CsvImportService(ref.watch(databaseProvider)));
 
 final httpClientProvider = Provider<http.Client>((ref) {
   final c = http.Client();

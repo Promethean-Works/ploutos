@@ -24,6 +24,7 @@ lib/
                          client, mapper, connector); plaid/ (client, mapper, connector, Link
                          launcher); provider chooser, bank list and connections screens
     transactions/        ledger, manual entry, category picker, cash-flow statement
+    import/              CSV import: parser, column guesser, converter, import service and screen
     categories/          category groups and categories
     rules/               deterministic categorisation rule engine
     budget/              envelope budget
@@ -69,6 +70,7 @@ expense category as spending (so refunds reduce spending), uncategorised ones go
 | `/budget` | envelope budget |
 | `/analytics` | earned vs spent |
 | `/ai` | Ploutos AI |
+| `/import` | CSV import into a manual account |
 | `/connections` | bank connections |
 | `/connect`, `/connect/enable-banking` | choose Plaid or Enable Banking, European bank list |
 | `/settings`, `/settings/keys` | settings, BYOK keys (full screen) |
@@ -103,3 +105,19 @@ app). The bank redirects to `site/callback/` (GitHub Pages), which opens
 linking is disabled), and `completeConnect` checks `state`, creates the session, stores accounts and
 runs the first sync.
 See [enable-banking.md](enable-banking.md) for the user setup.
+
+## CSV import
+
+`CsvParser` decodes the file (UTF-8, BOM stripped, Latin-1 fallback for Windows exports), detects the
+delimiter (`,` `;` tab `|`) and parses RFC 4180 quoting. `CsvMappingGuesser` proposes a mapping from
+header names (English, Portuguese, Spanish, German, French) and column contents: date column and format
+(the format that parses the most rows; DD/MM wins a tie with MM/DD), one signed amount column or a
+debit/credit pair, payee and description. The user can change every choice and sees a live preview.
+
+`CsvConverter` turns rows into `BankTransaction`s with exact `Money` (credit − debit, optional sign
+flip for card statements where spending is positive), reports unreadable rows by line and skips zero
+amounts. Each transaction gets a content-hash id `csv:<sha1(date|amount|payee|description)>#n`
+(n counts identical rows in the file), so importing the same or an overlapping file again adds only
+new rows. `CsvImportService` imports only into manual accounts in the file's currency, inserts only
+ids not already in the account (user edits on earlier imports are untouched) and runs new rows
+through the rule engine via `BankSyncStore.applyIncremental`. Files never leave the device.

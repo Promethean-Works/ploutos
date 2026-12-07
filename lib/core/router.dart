@@ -8,6 +8,7 @@ import '../features/banking/presentation/choose_provider_screen.dart';
 import '../features/banking/presentation/connect_bank_screen.dart';
 import '../features/banking/presentation/connections_screen.dart';
 import '../features/budget/presentation/budget_screen.dart';
+import '../features/import/presentation/csv_import_screen.dart';
 import '../features/settings/presentation/keys_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/transactions/presentation/transactions_screen.dart';
@@ -38,6 +39,7 @@ GoRouter buildRouter({String initialLocation = '/home'}) {
           ),
         ],
       ),
+      GoRoute(path: '/import', parentNavigatorKey: rootKey, builder: (_, _) => const CsvImportScreen()),
       GoRoute(path: '/connections', parentNavigatorKey: rootKey, builder: (_, _) => const ConnectionsScreen()),
       GoRoute(
         path: '/connect',
