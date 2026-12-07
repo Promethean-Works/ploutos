@@ -50,7 +50,7 @@ Settings (keys, backup, rules, about) opens from the Home app bar.
 - Tests: money parsing and arithmetic, encryption at rest, balances, de-duplication, rules, statement,
   widget smoke tests.
 
-### M1 – Bank sync (Enable Banking ✅, Plaid ✅; CSV import and rules screen next)
+### M1 – Bank sync (Enable Banking ✅, Plaid ✅, CSV import ✅; rules screen next)
 
 - **Enable Banking** (EU/EEA PSD2): RS256 JWT signed on device with the user's private key; list banks
   (`/aspsps`), start authorisation (`/auth`) with the `ploutos://callback` deep link, create session
@@ -62,7 +62,7 @@ Settings (keys, backup, rules, about) opens from the Home app bar.
   are positive for outflows; normalise to Ploutos' sign.
 - One `BankSyncAdapter` interface; sync runs on app open and on pull-to-refresh; idempotent upserts by
   `(account, externalId)`; pending transactions replaced by their booked versions.
-- CSV import with column mapping and duplicate detection.
+- CSV import with column mapping and duplicate detection. ✅
 - Rules screen; rules apply to synced transactions.
 
 ### M2 – Budgeting and analytics
