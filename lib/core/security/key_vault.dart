@@ -8,6 +8,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 enum Secret {
   enableBankingAppId('eb_app_id'),
   enableBankingPrivateKey('eb_private_key_pem'),
+  enableBankingRedirectUrl('eb_redirect_url'),
   plaidClientId('plaid_client_id'),
   plaidSecret('plaid_secret'),
   plaidEnvironment('plaid_env'),
@@ -76,9 +77,14 @@ class KeyVault {
     return v == null || v.isEmpty ? _store.delete(s.storageKey) : _store.write(s.storageKey, v);
   }
 
+  /// Short-lived app state that must survive the app being killed while the
+  /// user is in their bank app (e.g. a pending authorisation).
+  Future<String?> readState(String name) => _store.read('state_$name');
+  Future<void> writeState(String name, String? value) =>
+      value == null ? _store.delete('state_$name') : _store.write('state_$name', value);
+
   /// Per-connection access tokens (Plaid access_token), keyed by institution id.
   Future<String?> readToken(String institutionId) => _store.read('$_tokenPrefix$institutionId');
-  Future<void> writeToken(String institutionId, String token) =>
-      _store.write('$_tokenPrefix$institutionId', token);
+  Future<void> writeToken(String institutionId, String token) => _store.write('$_tokenPrefix$institutionId', token);
   Future<void> deleteToken(String institutionId) => _store.delete('$_tokenPrefix$institutionId');
 }

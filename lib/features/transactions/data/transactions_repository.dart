@@ -23,14 +23,16 @@ class TransactionsRepository {
     q
       ..orderBy([OrderingTerm.desc(_db.transactions.bookedOn), OrderingTerm.desc(_db.transactions.createdAt)])
       ..limit(limit);
-    return q.watch().map((rows) => [
-          for (final r in rows)
-            TransactionView(
-              tx: r.readTable(_db.transactions),
-              accountName: r.readTable(_db.accounts).name,
-              category: r.readTableOrNull(_db.categories),
-            ),
-        ]);
+    return q.watch().map(
+      (rows) => [
+        for (final r in rows)
+          TransactionView(
+            tx: r.readTable(_db.transactions),
+            accountName: r.readTable(_db.accounts).name,
+            category: r.readTableOrNull(_db.categories),
+          ),
+      ],
+    );
   }
 
   /// Records a manual transaction in the account's currency. When no
@@ -55,27 +57,33 @@ class TransactionsRepository {
       if (categoryId != null) source = 'rule';
     }
     final id = newId();
-    await _db.into(_db.transactions).insert(TransactionsCompanion.insert(
-          id: id,
-          accountId: accountId,
-          bookedOn: DateTime(bookedOn.year, bookedOn.month, bookedOn.day),
-          amountMinor: amount.minor,
-          currency: amount.currency,
-          payee: payee.trim(),
-          description: Value(description.trim()),
-          categoryId: Value(categoryId),
-          categorySource: Value(source),
-          notes: Value(notes),
-          createdAt: DateTime.now(),
-        ));
+    await _db
+        .into(_db.transactions)
+        .insert(
+          TransactionsCompanion.insert(
+            id: id,
+            accountId: accountId,
+            bookedOn: DateTime(bookedOn.year, bookedOn.month, bookedOn.day),
+            amountMinor: amount.minor,
+            currency: amount.currency,
+            payee: payee.trim(),
+            description: Value(description.trim()),
+            categoryId: Value(categoryId),
+            categorySource: Value(source),
+            notes: Value(notes),
+            createdAt: DateTime.now(),
+          ),
+        );
     return id;
   }
 
   Future<void> setCategory(String txId, String? categoryId) =>
-      (_db.update(_db.transactions)..where((t) => t.id.equals(txId))).write(TransactionsCompanion(
-        categoryId: Value(categoryId),
-        categorySource: Value(categoryId == null ? 'none' : 'user'),
-      ));
+      (_db.update(_db.transactions)..where((t) => t.id.equals(txId))).write(
+        TransactionsCompanion(
+          categoryId: Value(categoryId),
+          categorySource: Value(categoryId == null ? 'none' : 'user'),
+        ),
+      );
 
   Future<void> delete(String txId) => (_db.delete(_db.transactions)..where((t) => t.id.equals(txId))).go();
 
@@ -86,18 +94,21 @@ class TransactionsRepository {
   /// spending. Uncategorized amounts go by sign. Transfers between the user's
   /// own accounts and pending transactions are excluded.
   Stream<CashFlowStatement> watchCashFlow({required String currency, required DateTime from, required DateTime to}) {
-    final q = _db.select(_db.transactions).join([
-      leftOuterJoin(_db.categories, _db.categories.id.equalsExp(_db.transactions.categoryId)),
-    ])
-      ..where(_db.transactions.currency.equals(currency) &
-          _db.transactions.status.equals('booked') &
-          _db.transactions.transferPairId.isNull() &
-          _db.transactions.bookedOn.isBiggerOrEqualValue(from) &
-          _db.transactions.bookedOn.isSmallerThanValue(to));
-    return q.watch().map((rows) => buildStatement(
-          currency,
-          [for (final r in rows) (r.readTable(_db.transactions), r.readTableOrNull(_db.categories))],
-        ));
+    final q =
+        _db.select(_db.transactions).join([
+          leftOuterJoin(_db.categories, _db.categories.id.equalsExp(_db.transactions.categoryId)),
+        ])..where(
+          _db.transactions.currency.equals(currency) &
+              _db.transactions.status.equals('booked') &
+              _db.transactions.transferPairId.isNull() &
+              _db.transactions.bookedOn.isBiggerOrEqualValue(from) &
+              _db.transactions.bookedOn.isSmallerThanValue(to),
+        );
+    return q.watch().map(
+      (rows) => buildStatement(currency, [
+        for (final r in rows) (r.readTable(_db.transactions), r.readTableOrNull(_db.categories)),
+      ]),
+    );
   }
 
   static CashFlowStatement buildStatement(String currency, List<(Transaction, Category?)> rows) {

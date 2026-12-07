@@ -11,15 +11,9 @@ part 'app_database.g.dart';
 /// Id of the built-in institution that owns manually tracked accounts.
 const manualInstitutionId = 'manual';
 
-@DriftDatabase(tables: [
-  Institutions,
-  Accounts,
-  CategoryGroups,
-  Categories,
-  BudgetAllocations,
-  Transactions,
-  CategoryRules,
-])
+@DriftDatabase(
+  tables: [Institutions, Accounts, CategoryGroups, Categories, BudgetAllocations, Transactions, CategoryRules],
+)
 class AppDatabase extends _$AppDatabase {
   /// Use with `NativeDatabase.memory()` in tests.
   AppDatabase(super.e);
@@ -27,15 +21,12 @@ class AppDatabase extends _$AppDatabase {
   /// Opens the encrypted on-device database at [path] with [key]
   /// (see `KeyVault.databaseKey`).
   AppDatabase.onDevice(String path, String key)
-      : super(
-          driftDatabase(
-            name: 'ploutos',
-            native: DriftNativeOptions(
-              databasePath: () async => path,
-              setup: (db) => applyEncryptionKey(db, key),
-            ),
-          ),
-        );
+    : super(
+        driftDatabase(
+          name: 'ploutos',
+          native: DriftNativeOptions(databasePath: () async => path, setup: (db) => applyEncryptionKey(db, key)),
+        ),
+      );
 
   static Future<String> defaultPath() async {
     final dir = await getApplicationSupportDirectory();
@@ -54,48 +45,63 @@ class AppDatabase extends _$AppDatabase {
     db.select('SELECT count(*) FROM sqlite_master;');
   }
 
-  static bool hasCipherSupport(CommonDatabase db) =>
-      db.select('PRAGMA cipher;').isNotEmpty;
+  static bool hasCipherSupport(CommonDatabase db) => db.select('PRAGMA cipher;').isNotEmpty;
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        onCreate: (m) async {
-          await m.createAll();
-          await _seed();
-        },
-        beforeOpen: (details) async {
-          await customStatement('PRAGMA foreign_keys = ON');
-        },
-      );
+    onCreate: (m) async {
+      await m.createAll();
+      await _seed();
+    },
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.addColumn(institutions, institutions.country);
+        await m.addColumn(institutions, institutions.logoUrl);
+        await m.addColumn(institutions, institutions.lastError);
+        await m.addColumn(accounts, accounts.providerRef);
+      }
+    },
+    beforeOpen: (details) async {
+      await customStatement('PRAGMA foreign_keys = ON');
+    },
+  );
 
   static const _seedGroups = <(String, String, String, List<(String, String)>)>[
-    ('grp_income', 'Income', 'income', [
-      ('Salary', 'work'),
-      ('Dividends & interest', 'interest'),
-      ('Other income', 'income'),
-    ]),
-    ('grp_needs', 'Needs & obligations', 'expense', [
-      ('Rent & housing', 'home'),
-      ('Groceries', 'groceries'),
-      ('Utilities', 'utilities'),
-      ('Transport', 'transport'),
-      ('Health', 'health'),
-      ('Insurance', 'insurance'),
-    ]),
-    ('grp_wants', 'Wants & lifestyle', 'expense', [
-      ('Dining out', 'dining'),
-      ('Entertainment', 'entertainment'),
-      ('Shopping', 'shopping'),
-      ('Subscriptions', 'subscriptions'),
-      ('Travel', 'travel'),
-    ]),
-    ('grp_savings', 'Savings & debt', 'expense', [
-      ('Emergency fund', 'savings'),
-      ('Debt payments', 'debt'),
-    ]),
+    (
+      'grp_income',
+      'Income',
+      'income',
+      [('Salary', 'work'), ('Dividends & interest', 'interest'), ('Other income', 'income')],
+    ),
+    (
+      'grp_needs',
+      'Needs & obligations',
+      'expense',
+      [
+        ('Rent & housing', 'home'),
+        ('Groceries', 'groceries'),
+        ('Utilities', 'utilities'),
+        ('Transport', 'transport'),
+        ('Health', 'health'),
+        ('Insurance', 'insurance'),
+      ],
+    ),
+    (
+      'grp_wants',
+      'Wants & lifestyle',
+      'expense',
+      [
+        ('Dining out', 'dining'),
+        ('Entertainment', 'entertainment'),
+        ('Shopping', 'shopping'),
+        ('Subscriptions', 'subscriptions'),
+        ('Travel', 'travel'),
+      ],
+    ),
+    ('grp_savings', 'Savings & debt', 'expense', [('Emergency fund', 'savings'), ('Debt payments', 'debt')]),
   ];
 
   Future<void> _seed() async {
@@ -111,10 +117,7 @@ class AppDatabase extends _$AppDatabase {
         ),
       );
       for (final (gi, g) in _seedGroups.indexed) {
-        b.insert(
-          categoryGroups,
-          CategoryGroupsCompanion.insert(id: g.$1, name: g.$2, sortOrder: Value(gi)),
-        );
+        b.insert(categoryGroups, CategoryGroupsCompanion.insert(id: g.$1, name: g.$2, sortOrder: Value(gi)));
         for (final (ci, c) in g.$4.indexed) {
           b.insert(
             categories,

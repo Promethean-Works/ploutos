@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/providers.dart';
+import '../../banking/data/enable_banking/enable_banking_connector.dart';
 import '../../../core/security/key_vault.dart';
 import '../../../core/theme/ploutos_theme.dart';
 import '../../../core/widgets/common.dart';
@@ -110,34 +111,33 @@ class _KeysScreenState extends ConsumerState<KeysScreen> {
     required String subtitle,
     required List<Secret> secrets,
     required List<Widget> fields,
-  }) =>
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SectionHeader(title),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+  }) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      SectionHeader(title),
+      Card(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(subtitle, style: const TextStyle(color: PloutosColors.mutedInk)),
+              const SizedBox(height: 12),
+              ...fields,
+              Row(
                 children: [
-                  Text(subtitle, style: const TextStyle(color: PloutosColors.mutedInk)),
-                  const SizedBox(height: 12),
-                  ...fields,
-                  Row(
-                    children: [
-                      if (secrets.any(_saved.contains))
-                        TextButton(onPressed: () => _remove(secrets), child: const Text('Remove')),
-                      const Spacer(),
-                      OutlinedButton(onPressed: () => _save(secrets), child: const Text('Save')),
-                    ],
-                  ),
+                  if (secrets.any(_saved.contains))
+                    TextButton(onPressed: () => _remove(secrets), child: const Text('Remove')),
+                  const Spacer(),
+                  OutlinedButton(onPressed: () => _save(secrets), child: const Text('Save')),
                 ],
               ),
-            ),
+            ],
           ),
-        ],
-      );
+        ),
+      ),
+    ],
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -151,12 +151,19 @@ class _KeysScreenState extends ConsumerState<KeysScreen> {
         children: [
           _section(
             title: 'Enable Banking · Europe',
-            subtitle: 'Application ID and RSA private key (PEM) from your Enable Banking application.',
-            secrets: const [Secret.enableBankingAppId, Secret.enableBankingPrivateKey],
+            subtitle:
+                'Application ID and RSA private key (PEM) from your Enable Banking application. '
+                'Register the redirect URL below in that application.',
+            secrets: const [Secret.enableBankingAppId, Secret.enableBankingPrivateKey, Secret.enableBankingRedirectUrl],
             fields: [
               _field(Secret.enableBankingAppId, 'Application ID'),
-              _field(Secret.enableBankingPrivateKey, 'Private key (PEM)',
-                  hint: '-----BEGIN PRIVATE KEY-----', maxLines: 4),
+              _field(
+                Secret.enableBankingPrivateKey,
+                'Private key (PEM)',
+                hint: '-----BEGIN PRIVATE KEY-----',
+                maxLines: 4,
+              ),
+              _field(Secret.enableBankingRedirectUrl, 'Redirect URL (optional)', hint: defaultEnableBankingRedirectUrl),
             ],
           ),
           _section(
@@ -192,16 +199,17 @@ class _KeysScreenState extends ConsumerState<KeysScreen> {
                 child: DropdownButtonFormField<String>(
                   initialValue: llmProviders.containsKey(provider) ? provider : null,
                   decoration: const InputDecoration(labelText: 'Provider'),
-                  items: [
-                    for (final e in llmProviders.entries) DropdownMenuItem(value: e.key, child: Text(e.value)),
-                  ],
+                  items: [for (final e in llmProviders.entries) DropdownMenuItem(value: e.key, child: Text(e.value))],
                   onChanged: (v) => setState(() => _controllers[Secret.llmProvider]!.text = v!),
                 ),
               ),
               if (provider != 'ollama') _field(Secret.llmApiKey, 'API key'),
               _field(Secret.llmModel, 'Model (optional)'),
-              _field(Secret.llmBaseUrl, provider == 'ollama' ? 'Server URL' : 'Custom endpoint (optional)',
-                  hint: provider == 'ollama' ? 'http://192.168.1.10:11434' : null),
+              _field(
+                Secret.llmBaseUrl,
+                provider == 'ollama' ? 'Server URL' : 'Custom endpoint (optional)',
+                hint: provider == 'ollama' ? 'http://192.168.1.10:11434' : null,
+              ),
             ],
           ),
         ],

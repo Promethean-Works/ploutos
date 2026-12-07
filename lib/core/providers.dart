@@ -1,7 +1,10 @@
+import 'package:drift/drift.dart' show OrderingTerm;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
 
 import '../features/accounts/data/accounts_repository.dart';
 import '../features/accounts/domain/account_models.dart';
+import '../features/banking/data/enable_banking/enable_banking_connector.dart';
 import '../features/categories/data/categories_repository.dart';
 import '../features/transactions/data/transactions_repository.dart';
 import '../features/transactions/domain/transaction_models.dart';
@@ -13,9 +16,7 @@ final databaseProvider = Provider<AppDatabase>(
   (ref) => throw UnimplementedError('databaseProvider must be overridden'),
 );
 
-final keyVaultProvider = Provider<KeyVault>(
-  (ref) => throw UnimplementedError('keyVaultProvider must be overridden'),
-);
+final keyVaultProvider = Provider<KeyVault>((ref) => throw UnimplementedError('keyVaultProvider must be overridden'));
 
 /// Currency used for the net-worth headline and the analytics statement.
 final baseCurrencyProvider = Provider<String>((ref) => 'EUR');
@@ -25,6 +26,20 @@ final baseCurrencyProvider = Provider<String>((ref) => 'EUR');
 final accountsRepositoryProvider = Provider((ref) => AccountsRepository(ref.watch(databaseProvider)));
 final transactionsRepositoryProvider = Provider((ref) => TransactionsRepository(ref.watch(databaseProvider)));
 final categoriesRepositoryProvider = Provider((ref) => CategoriesRepository(ref.watch(databaseProvider)));
+
+final httpClientProvider = Provider<http.Client>((ref) {
+  final c = http.Client();
+  ref.onDispose(c.close);
+  return c;
+});
+
+final enableBankingProvider = Provider(
+  (ref) => EnableBankingConnector(
+    db: ref.watch(databaseProvider),
+    vault: ref.watch(keyVaultProvider),
+    httpClient: ref.watch(httpClientProvider),
+  ),
+);
 
 // ---- Streams ---------------------------------------------------------------
 
@@ -68,9 +83,16 @@ class AnalyticsMonth extends Notifier<DateTime> {
 
 final cashFlowProvider = StreamProvider<CashFlowStatement>((ref) {
   final month = ref.watch(analyticsMonthProvider);
-  return ref.watch(transactionsRepositoryProvider).watchCashFlow(
-        currency: ref.watch(baseCurrencyProvider),
-        from: month,
-        to: DateTime(month.year, month.month + 1),
-      );
+  return ref
+      .watch(transactionsRepositoryProvider)
+      .watchCashFlow(currency: ref.watch(baseCurrencyProvider), from: month, to: DateTime(month.year, month.month + 1));
+});
+
+/// Bank connections (everything except the built-in manual institution).
+final connectionsProvider = StreamProvider<List<Institution>>((ref) {
+  final db = ref.watch(databaseProvider);
+  return (db.select(db.institutions)
+        ..where((i) => i.provider.isNotValue('manual'))
+        ..orderBy([(i) => OrderingTerm.asc(i.createdAt)]))
+      .watch();
 });

@@ -30,9 +30,27 @@ final class Money implements Comparable<Money> {
     if (!RegExp(r'^\d+$').hasMatch(whole) || !RegExp(r'^\d*$').hasMatch(fraction)) {
       return null;
     }
-    final minor = int.parse(whole) * _pow10(digits) +
-        (fraction.isEmpty ? 0 : int.parse(fraction.padRight(digits, '0')));
+    final minor =
+        int.parse(whole) * _pow10(digits) + (fraction.isEmpty ? 0 : int.parse(fraction.padRight(digits, '0')));
     return Money(negative ? -minor : minor, currency);
+  }
+
+  /// Parses a machine decimal string such as `"12.30"` or `"-0.5"` (API
+  /// payloads: `.` decimal mark, no grouping). Throws [FormatException].
+  factory Money.fromDecimal(String text, String currency) {
+    final m = RegExp(r'^([+-])?(\d+)(?:\.(\d+))?$').firstMatch(text.trim());
+    if (m == null) throw FormatException('Not a decimal amount', text);
+    final digits = minorUnitDigits(currency);
+    var fraction = m.group(3) ?? '';
+    if (fraction.length > digits) {
+      if (fraction.substring(digits).replaceAll('0', '').isNotEmpty) {
+        throw FormatException('More precision than $currency allows', text);
+      }
+      fraction = fraction.substring(0, digits);
+    }
+    final minor =
+        int.parse(m.group(2)!) * _pow10(digits) + (fraction.isEmpty ? 0 : int.parse(fraction.padRight(digits, '0')));
+    return Money(m.group(1) == '-' ? -minor : minor, currency);
   }
 
   final int minor;
@@ -67,10 +85,10 @@ final class Money implements Comparable<Money> {
 
   /// Number of decimal places for [currency] (JPY 0, most others 2).
   static int minorUnitDigits(String currency) => switch (currency) {
-        'JPY' || 'KRW' || 'ISK' || 'CLP' || 'VND' || 'HUF' => 0,
-        'BHD' || 'KWD' || 'OMR' || 'JOD' || 'TND' => 3,
-        _ => 2,
-      };
+    'JPY' || 'KRW' || 'ISK' || 'CLP' || 'VND' || 'HUF' => 0,
+    'BHD' || 'KWD' || 'OMR' || 'JOD' || 'TND' => 3,
+    _ => 2,
+  };
 
   static int _pow10(int n) {
     var r = 1;
@@ -93,8 +111,7 @@ final class Money implements Comparable<Money> {
   }
 
   @override
-  bool operator ==(Object other) =>
-      other is Money && other.minor == minor && other.currency == currency;
+  bool operator ==(Object other) => other is Money && other.minor == minor && other.currency == currency;
 
   @override
   int get hashCode => Object.hash(minor, currency);

@@ -47,12 +47,14 @@ abstract final class PloutosTheme {
     );
 
     final base = ThemeData(brightness: Brightness.dark).textTheme;
-    final textTheme = base.copyWith(
-      displaySmall: base.displaySmall?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.5),
-      headlineMedium: base.headlineMedium?.copyWith(fontFamily: 'LibreBaskerville'),
-      headlineSmall: base.headlineSmall?.copyWith(fontFamily: 'LibreBaskerville'),
-      titleLarge: base.titleLarge?.copyWith(fontFamily: 'LibreBaskerville'),
-    ).apply(bodyColor: PloutosColors.ink, displayColor: PloutosColors.ink);
+    final textTheme = base
+        .copyWith(
+          displaySmall: base.displaySmall?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.5),
+          headlineMedium: base.headlineMedium?.copyWith(fontFamily: 'LibreBaskerville'),
+          headlineSmall: base.headlineSmall?.copyWith(fontFamily: 'LibreBaskerville'),
+          titleLarge: base.titleLarge?.copyWith(fontFamily: 'LibreBaskerville'),
+        )
+        .apply(bodyColor: PloutosColors.ink, displayColor: PloutosColors.ink);
 
     return ThemeData(
       useMaterial3: true,
@@ -81,14 +83,16 @@ abstract final class PloutosTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: PloutosColors.surface,
         indicatorColor: scheme.secondaryContainer,
-        iconTheme: WidgetStateProperty.resolveWith((s) => IconThemeData(
-              color: s.contains(WidgetState.selected) ? PloutosColors.gold : PloutosColors.mutedInk,
-            )),
-        labelTextStyle: WidgetStateProperty.resolveWith((s) => TextStyle(
-              fontSize: 12,
-              fontWeight: s.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
-              color: s.contains(WidgetState.selected) ? PloutosColors.gold : PloutosColors.mutedInk,
-            )),
+        iconTheme: WidgetStateProperty.resolveWith(
+          (s) => IconThemeData(color: s.contains(WidgetState.selected) ? PloutosColors.gold : PloutosColors.mutedInk),
+        ),
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (s) => TextStyle(
+            fontSize: 12,
+            fontWeight: s.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
+            color: s.contains(WidgetState.selected) ? PloutosColors.gold : PloutosColors.mutedInk,
+          ),
+        ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
@@ -128,10 +132,7 @@ abstract final class PloutosTheme {
         ),
       ),
       dividerTheme: const DividerThemeData(color: PloutosColors.border, space: 1),
-      bottomSheetTheme: const BottomSheetThemeData(
-        backgroundColor: PloutosColors.surface,
-        showDragHandle: true,
-      ),
+      bottomSheetTheme: const BottomSheetThemeData(backgroundColor: PloutosColors.surface, showDragHandle: true),
     );
   }
 }

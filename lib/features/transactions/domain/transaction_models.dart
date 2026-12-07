@@ -15,7 +15,13 @@ class TransactionView {
 
 /// One line of the earned-vs-spent statement.
 class CategoryTotal {
-  const CategoryTotal({required this.categoryId, required this.name, this.iconKey, required this.total, required this.share});
+  const CategoryTotal({
+    required this.categoryId,
+    required this.name,
+    this.iconKey,
+    required this.total,
+    required this.share,
+  });
 
   /// Null for the "Uncategorized" bucket.
   final String? categoryId;

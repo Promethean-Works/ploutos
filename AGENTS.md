@@ -1,8 +1,12 @@
 # Ploutos
 
-Local-first personal finance app (Flutter, Android and iOS) by Promethean Works: many bank, card and cash accounts, bank sync with the user's own Enable Banking / Plaid keys, envelope budgeting, earned-vs-spent analytics, and an AI assistant on the user's own LLM key. Riverpod 3, go_router, Drift on SQLite3MultipleCiphers (encrypted). Apache-2.0. Instructions for every coding agent; loaded each session, so keep it short and read deeper docs only when the task needs them.
+Local-first personal finance app (Flutter, Android and iOS) by Promethean Works: many bank, card and cash accounts, bank sync with the user's own Enable Banking / Plaid keys, envelope budgeting, earned-vs-spent analytics, and an AI assistant on the user's own LLM key. Riverpod 3, go_router, Drift on SQLite3MultipleCiphers (encrypted). Apache-2.0. Public repo: `github.com/Promethean-Works/ploutos`. Instructions for every coding agent; loaded each session, so keep it short and read deeper docs only when the task needs them.
 
-Layout: `lib/core/` (theme, router, providers, money, ids, key vault, Drift database, shared widgets), `lib/features/{accounts,transactions,categories,rules,budget,analytics,assistant,settings}/` each with `data/`, `domain/`, `presentation/` as needed; `test/`, `docs/`.
+Layout: `lib/core/` (theme, router, providers, money, ids, key vault, Drift database, shared widgets), `lib/features/{accounts,banking,transactions,categories,rules,budget,analytics,assistant,settings}/` each with `data/`, `domain/`, `presentation/` as needed; `test/`, `docs/`, `site/` (GitHub Pages: website and the bank callback page).
+
+## Git workflow
+
+Work on a branch named with a Conventional Commit type (`feat/…`, `fix/…`), open a PR with a Conventional title (it becomes the squash commit; CI checks it), and keep `main` green. Never force-push `main`.
 
 ## Rules
 
@@ -23,6 +27,7 @@ Layout: `lib/core/` (theme, router, providers, money, ids, key vault, Drift data
 ```sh
 flutter pub get
 dart run build_runner build --delete-conflicting-outputs   # generates app_database.g.dart
+dart format -l 120 lib test   # formatting
 flutter analyze --no-fatal-infos
 flutter test
 ```
@@ -33,6 +38,7 @@ flutter test
 |---|---|
 | Plan or pick up a milestone | `docs/plan.md` |
 | Change structure, state or tables | `docs/architecture.md` |
+| Touch bank sync | `docs/architecture.md` (Bank sync), `docs/enable-banking.md` |
 
 ## Definition of done
 

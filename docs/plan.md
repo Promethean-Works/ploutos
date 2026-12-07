@@ -28,8 +28,8 @@ Settings (keys, backup, rules, about) opens from the Home app bar.
 | 2 | Transactions: grouped by day, search, uncategorised highlight, category picker | M0 ✅ |
 | 3 | Keys (BYOK): Enable Banking, Plaid, AI provider | M0 ✅ |
 | 4 | Analytics: earned vs spent per category and the net result, by month | M0 ✅ |
-| 5 | Connect bank: provider choice, bank search by country, consent, re-consent before expiry | M1 |
-| 6 | Accounts hub: per-connection sync status, last sync, consent expiry | M1 |
+| 5 | Connect bank: bank search by country, consent in the browser, reconnect before expiry | M1 ✅ (Enable Banking) |
+| 6 | Bank connections: sync status, last sync, consent expiry, sync / reconnect / remove | M1 ✅ |
 | 7 | Rules: IF payee/description/amount THEN category | M1 |
 | 8 | Envelope budget: Ready to Assign, assigned / remaining per category, overspent warning | M2 |
 | 9 | Analytics extended: 6-month income vs expense, category donut, net-worth trend, safe-to-spend | M2 |
@@ -50,7 +50,7 @@ Settings (keys, backup, rules, about) opens from the Home app bar.
 - Tests: money parsing and arithmetic, encryption at rest, balances, de-duplication, rules, statement,
   widget smoke tests.
 
-### M1 – Bank sync
+### M1 – Bank sync (Enable Banking ✅; Plaid, CSV import, rules screen next)
 
 - **Enable Banking** (EU/EEA PSD2): RS256 JWT signed on device with the user's private key; list banks
   (`/aspsps`), start authorisation (`/auth`) with the `ploutos://callback` deep link, create session
