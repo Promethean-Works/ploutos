@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ploutos documentation — local-first personal finance</title>
+<meta name="description" content="Ploutos documentation: build, connect Enable Banking and Plaid banks with your own keys, budgeting, analytics, Ploutos AI, encryption and secrets.">
+<meta name="theme-color" content="#12161F">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="index.html"><img src="favicon.svg" alt="" width="28" height="28">Ploutos</a>
+  <a class="l" href="index.html">Home</a>
+  <a class="l" href="#build">Build</a>
+  <a class="l" href="#banks">Banks</a>
+  <a class="l" href="#features">Features</a>
+  <a class="l" href="#privacy">Privacy</a>
+  <a class="l" href="https://github.com/Promethean-Works/ploutos">GitHub</a>
+</div></header>
+
+<main>
+<div class="wrap docs">
+<nav class="docnav" aria-label="Documentation">
+<a class="top" href="#overview">Overview</a>
+<a class="top" href="#build">Build</a><a class="s" href="#build-requirements">Requirements</a><a class="s" href="#build-run">Run</a>
+<a class="top" href="#banks">Banks</a><a class="s" href="#banks-enable-banking">Enable Banking (Europe)</a><a class="s" href="#banks-plaid">Plaid (US, Canada, UK)</a>
+<a class="top" href="#features">Features</a>
+<a class="top" href="#privacy">Privacy and security</a>
+<a class="top" href="#roadmap">Roadmap</a>
+</nav>
+
+<article class="doc">
+<section id="overview">
+<h2>Overview</h2>
+<p>Ploutos is open-source, local-first personal finance for Android and iOS, by Promethean Works. All your accounts in one place — checking, savings, credit cards, cash, loans, in any currency. Bank sync with your own Enable Banking (Europe, PSD2) or Plaid (US, Canada, UK) keys. Earned vs spent per category, envelope budgeting, and an AI assistant on your own LLM key. Encrypted database on your device, keys in the system keychain, no telemetry. <strong>There is no Ploutos server; your bank credentials never touch anyone but your bank.</strong></p>
+<div class="shot"><img src="assets/ploutos-launch.png" alt="Ploutos app launch image" loading="lazy" width="800" height="800"></div>
+<div class="note">Licence: Apache License 2.0.</div>
+</section>
+
+<section id="build">
+<h2>Build</h2>
+<h3 id="build-requirements">Requirements</h3>
+<ul>
+<li>Flutter (stable channel)</li>
+<li>Android SDK and/or Xcode for device builds</li>
+<li>Your own Enable Banking and/or Plaid keys to connect banks</li>
+</ul>
+
+<h3 id="build-run">Run</h3>
+<div class="cmd"><code>flutter pub get<br>dart run build_runner build --delete-conflicting-outputs<br>flutter analyze --no-fatal-infos<br>flutter test<br>flutter run</code></div>
+<p>Connect banks with your own keys: <a href="https://github.com/Promethean-Works/ploutos/blob/main/docs/enable-banking.md">Enable Banking</a> (Europe) or <a href="https://github.com/Promethean-Works/ploutos/blob/main/docs/plaid.md">Plaid</a> (US, Canada, UK). See <a href="https://github.com/Promethean-Works/ploutos/blob/main/docs/plan.md">docs/plan.md</a> for the roadmap and <a href="https://github.com/Promethean-Works/ploutos/blob/main/docs/architecture.md">docs/architecture.md</a> for the code layout.</p>
+<div class="shot"><img src="assets/ploutos-icon.png" alt="Ploutos app icon" loading="lazy" width="512" height="512"></div>
+</section>
+
+<section id="banks">
+<h2>Connect your banks</h2>
+<p class="sub">With your own keys — no middleman, no Ploutos server.</p>
+<table>
+<tr><th>Service</th><th>Region</th></tr>
+<tr><td>Enable Banking</td><td>Europe (PSD2, 2,500+ banks)</td></tr>
+<tr><td>Plaid</td><td>US, Canada, UK</td></tr>
+</table>
+
+<h3 id="banks-enable-banking">Enable Banking (Europe)</h3>
+<ol>
+<li>Sign up at the <a href="https://enablebanking.com/cp/">Enable Banking control panel</a>.</li>
+<li>Create an application in the <strong>Production</strong> environment (or <strong>Sandbox</strong> to try mock banks first).</li>
+<li>Let the browser generate the key pair. The private key downloads as a `.pem` file — keep it safe.</li>
+<li>Under <strong>Redirect URLs</strong> add:</li>
+</ol>
+<div class="cmd"><code>https://promethean-works.github.io/ploutos/callback/</code></div>
+<p>This static page only hands the bank's answer back to the Ploutos app on your phone (<a href="callback/index.html">source</a>). You can host that page anywhere else and use your own URL.</p>
+<ol start="5">
+<li>Production apps start inactive. Choose <strong>Activate by linking accounts</strong> and log in to your bank(s). The application is then active in restricted mode: it can read only the accounts you linked.</li>
+<li>In Ploutos, go to Settings → Keys → Enable Banking and paste your Application ID and the full PEM private key.</li>
+<li>Home → bank icon → Connect bank → choose country and bank. Approve access in the bank's login and you return to Ploutos, which imports your accounts, balances and recent transactions.</li>
+</ol>
+<div class="note">Ploutos refreshes connections when the app opens or returns to the foreground, at most every 6 hours. Access lasts up to 180 days; Ploutos warns a week before it ends. Tap Reconnect to renew.</div>
+
+<h3 id="banks-plaid">Plaid (US, Canada, UK)</h3>
+<ol>
+<li>Create an account at the <a href="https://dashboard.plaid.com">Plaid dashboard</a>.</li>
+<li>Under Developers → Keys copy your <code>client_id</code> and the secret for your environment: <strong>Sandbox</strong> (test banks), or <strong>Production</strong> (real banks — request Production access first).</li>
+<li>Android: under Developers → API → Allowed Android package names add <code>works.promethean.ploutos</code>.</li>
+<li>In Ploutos, go to Settings → Keys → Plaid and enter client ID, secret and environment.</li>
+<li>Home → bank icon → Connect with Plaid. Plaid Link opens; pick your bank and sign in. Ploutos imports your accounts, balances and up to two years of transactions.</li>
+</ol>
+<div class="note">Ploutos asks Plaid only for what changed since the last sync (<code>/transactions/sync</code>), at most every hour. Plaid's own category is used when none of your rules match; your rules and manual choices always win.</div>
+</section>
+
+<section id="features">
+<h2>Features</h2>
+<table>
+<tr><th>Feature</th><th>What it does</th></tr>
+<tr><td>All accounts in one place</td><td>Checking, savings, credit cards, cash, loans — any currency.</td></tr>
+<tr><td>Earned vs spent</td><td>See what you earn and spend per category each month, and the result.</td></tr>
+<tr><td>Envelope budgeting</td><td>Give every euro a job. Assign per category per month.</td></tr>
+<tr><td>Ploutos AI</td><td>Assistant that organises spending and suggests savings, on your own OpenAI, Anthropic, Gemini or local Ollama key. Read-only tools over your local database; write actions produce suggestions you approve.</td></tr>
+<tr><td>Bank sync</td><td>Enable Banking (Europe) and Plaid (US, Canada, UK) with your own keys. No Ploutos server.</td></tr>
+<tr><td>Private by design</td><td>Encrypted database on your device, keys in the system keychain, no telemetry.</td></tr>
+</table>
+</section>
+
+<section id="privacy">
+<h2>Privacy and security</h2>
+<ul>
+<li><strong>Local-first.</strong> The ledger lives in an encrypted SQLite database on the device. There is no Ploutos server and no account.</li>
+<li><strong>Bring your own key.</strong> Enable Banking, Plaid and LLM credentials are entered by you and kept in the iOS Keychain / Android Keystore.</li>
+<li><strong>Exact money.</strong> Integer minor units plus an ISO 4217 currency everywhere; never <code>double</code>.</li>
+<li><strong>Rules before AI.</strong> Deterministic categorisation rules always run first; the AI only suggests, and every change it proposes needs your approval.</li>
+<li><strong>Redaction.</strong> IBANs, card and account numbers and institution identifiers are redacted before anything leaves the device. Ollama keeps everything on the local network.</li>
+</ul>
+</section>
+
+<section id="roadmap">
+<h2>Roadmap</h2>
+<table>
+<tr><th>Milestone</th><th>Goal</th><th>Status</th></tr>
+<tr><td>M0 — Foundation</td><td>Flutter app, Drift encrypted database, manual accounts and transactions, rule engine, earned-vs-spent statement, tests</td><td>Complete</td></tr>
+<tr><td>M1 — Bank sync</td><td>Enable Banking, Plaid, CSV import, rules screen</td><td>In progress</td></tr>
+<tr><td>M2 — Budgeting and analytics</td><td>Envelope budget, transfer matching, 6-month income vs expense, multi-currency</td><td>Planned</td></tr>
+<tr><td>M3 — Ploutos AI and recurring</td><td>AI assistants, insight cards, recurring detection, upcoming charges calendar</td><td>Planned</td></tr>
+<tr><td>M4 — Goals, backup and release</td><td>Savings goals, debt payoff, encrypted backup, app lock, store release</td><td>Planned</td></tr>
+</table>
+</section>
+</article>
+</div>
+</main>
+
+<footer><div class="wrap">
+  <span>Ploutos, by <a href="https://promethean-works.github.io/website/">Promethean Works</a>. Apache License 2.0.</span>
+  <span><a href="index.html">Home</a> · <a href="callback/index.html">OAuth callback</a> · <a href="https://github.com/Promethean-Works/ploutos">GitHub</a> · <a href="https://github.com/Promethean-Works/ploutos/issues">Issues</a></span>
+</div></footer>
+<script src="star.js" defer></script>
+<script src="copy.js" defer></script>
+</body>
+</html>
