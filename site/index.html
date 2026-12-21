@@ -1,31 +1,88 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ploutos – open-source personal finance</title>
-  <style>
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #12161F; color: #F1EEE6;
-           font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-    main { padding: 32px; max-width: 640px; }
-    h1 { color: #D4AF37; font-family: Georgia, serif; font-weight: normal; letter-spacing: .2em; margin-bottom: 0; }
-    .tag { color: #9AA3B2; margin-top: 4px; }
-    li { margin: 6px 0; }
-    a { color: #E8CF7A; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ploutos: open-source personal finance for Android and iOS</title>
+<meta name="description" content="Ploutos is open-source, local-first personal finance for Android and iOS. All your accounts in one place, bank sync with your own Enable Banking or Plaid keys, earned vs spent, envelope budgeting and an AI assistant on your own key. Private by design.">
+<meta property="og:title" content="Ploutos: open-source personal finance">
+<meta property="og:description" content="Open-source, local-first personal finance for Android and iOS, by Promethean Works.">
+<meta name="theme-color" content="#12161F">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main>
-    <h1>PLOUTOS</h1>
-    <p class="tag">Open-source, local-first personal finance for Android and iOS. By Promethean Works.</p>
-    <ul>
-      <li>All your bank, card and cash accounts in one place.</li>
-      <li>Bank sync with your own Enable Banking or Plaid keys. No Ploutos server.</li>
-      <li>What you earn and spend per category, and the result.</li>
-      <li>Envelope budgeting and an AI assistant on your own key.</li>
-      <li>Encrypted on your device. No telemetry.</li>
-    </ul>
-    <p><a href="https://github.com/Promethean-Works/ploutos">Source code on GitHub</a> · Apache License 2.0</p>
-  </main>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="#top"><img src="favicon.svg" alt="" width="28" height="28">Ploutos</a>
+  <a class="l" href="#about">About</a>
+  <a class="l" href="#features">Features</a>
+  <a class="l" href="#banks">Banks</a>
+  <a class="l" href="#build">Build</a>
+  <a class="btn sm star" href="https://github.com/Promethean-Works/ploutos" data-star="Promethean-Works/ploutos"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><span>Star on GitHub</span><b class="count" hidden></b></a>
+</div></header>
+
+<main id="top">
+<div class="hero"><div class="wrap">
+  <h1>Ploutos:<br><em>your money, your keys.</em></h1>
+  <p class="lead">Open-source, local-first personal finance for Android and iOS, by Promethean Works. All your accounts in one place, bank sync with your own Enable Banking or Plaid keys, and an AI assistant on your own key. No Ploutos server, no telemetry.</p>
+  <div class="cta">
+    <a class="btn" href="#build">Build</a>
+    <a class="btn ghost" href="https://github.com/Promethean-Works/ploutos">GitHub</a>
+  </div>
+  <div class="badges">Open source · Apache-2.0 · Android and iOS · Local first</div>
+</div></div>
+
+<section id="about"><div class="wrap">
+  <h2>About</h2>
+  <p class="sub">Personal finance that stays on your device. Your bank credentials never touch anyone but your bank.</p>
+  <div class="grid">
+    <div class="card"><h3>Local first</h3><p>Encrypted database on your device, keys in the system keychain. Nothing leaves your phone unless you choose it.</p></div>
+    <div class="card"><h3>All accounts in one place</h3><p>Checking, savings, credit cards, cash, loans — any currency.</p></div>
+    <div class="card"><h3>Your own bank keys</h3><p>Enable Banking for European banks (PSD2) and Plaid for the US, Canada and the UK. There is no Ploutos server.</p></div>
+  </div>
+</div></section>
+
+<section id="features" class="alt"><div class="wrap">
+  <h2>Features</h2>
+  <p class="sub">Earned vs spent, envelope budgeting, and an assistant on your own key.</p>
+  <div class="grid">
+    <div class="card"><h3>Earned vs spent</h3><p>See what you earn and spend per category each month, and the result.</p></div>
+    <div class="card"><h3>Envelope budgeting</h3><p>Give every euro a job.</p></div>
+    <div class="card"><h3>Ploutos AI</h3><p>An assistant that organises your spending and suggests savings, on your own OpenAI, Anthropic, Gemini or local Ollama key.</p></div>
+    <div class="card"><h3>Private by design</h3><p>Encrypted database on your device, keys in the system keychain, no telemetry.</p></div>
+  </div>
+</div></section>
+
+<section id="banks"><div class="wrap">
+  <h2>Connect your banks</h2>
+  <p class="sub">With your own keys — no middleman, no Ploutos server.</p>
+  <table>
+    <tr><th>Service</th><th>Region</th><th>Docs</th></tr>
+    <tr><td>Enable Banking</td><td>Europe (PSD2)</td><td><a href="https://github.com/Promethean-Works/ploutos/blob/main/docs/enable-banking.md">Enable Banking setup</a></td></tr>
+    <tr><td>Plaid</td><td>US, Canada, UK</td><td><a href="https://github.com/Promethean-Works/ploutos/blob/main/docs/plaid.md">Plaid setup</a></td></tr>
+  </table>
+</div></section>
+
+<section id="build"><div class="wrap">
+  <h2>Build</h2>
+  <p class="sub">Flutter for Android and iOS.</p>
+  <div class="tabs">
+    <div><h3>Get running</h3><div class="cmd"><code>flutter pub get<br>dart run build_runner build --delete-conflicting-outputs<br>flutter analyze --no-fatal-infos<br>flutter test<br>flutter run</code></div></div>
+    <div><h3>Connect banks</h3><p>Enable Banking: <a href="https://github.com/Promethean-Works/ploutos/blob/main/docs/enable-banking.md">Enable Banking setup</a> · Plaid: <a href="https://github.com/Promethean-Works/ploutos/blob/main/docs/plaid.md">Plaid setup</a>. See <a href="https://github.com/Promethean-Works/ploutos/blob/main/docs/plan.md">the roadmap</a> and <a href="https://github.com/Promethean-Works/ploutos/blob/main/docs/architecture.md">the code layout</a>.</p></div>
+  </div>
+</div></section>
+
+<section id="support"><div class="wrap" style="text-align:center">
+  <h2>Support the work</h2>
+  <p class="sub" style="margin-inline:auto">Ploutos is free and open source. If it saves you time, a pizza helps keep it maintained.</p>
+  <a class="bmc" href="https://buymeacoffee.com/prometheanworks" rel="noopener"><span aria-hidden="true">🍕</span> Buy me a pizza</a>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>Ploutos, by <a href="https://promethean-works.github.io/website/">Promethean Works</a>. Apache License 2.0.</span>
+  <span><a href="https://github.com/Promethean-Works/ploutos">GitHub</a> · <a href="https://github.com/Promethean-Works/ploutos/issues">Issues</a> · <a href="https://promethean-works.github.io/website/">Promethean Works</a> · <a href="https://buymeacoffee.com/prometheanworks" rel="noopener">Buy me a pizza</a></span>
+</div></footer>
+<script src="star.js" defer></script>
 </body>
 </html>
