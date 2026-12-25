@@ -74,7 +74,7 @@ dev_dependencies:
 flutter:
 
   fonts:
-    # Heading font shared by all Promethean Works products (SIL OFL).
+    # Heading font shared by all Promethean Forge products (SIL OFL).
     - family: LibreBaskerville
       fonts:
         - asset: assets/fonts/LibreBaskerville.ttf

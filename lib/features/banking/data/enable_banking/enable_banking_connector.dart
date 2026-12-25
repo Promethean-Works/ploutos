@@ -15,7 +15,7 @@ import 'enable_banking_mapper.dart';
 /// The page Enable Banking redirects to after bank authorisation; it
 /// forwards `code` and `state` to [callbackScheme]. Users register it in
 /// their Enable Banking application (or set their own in Settings → Keys).
-const defaultEnableBankingRedirectUrl = 'https://promethean-works.github.io/ploutos/callback/';
+const defaultEnableBankingRedirectUrl = 'https://ploutos.prometheanforge.dev/callback/';
 
 /// Deep link the redirect page opens: `ploutos://callback/enable-banking?code=…&state=…`.
 const callbackScheme = 'ploutos';

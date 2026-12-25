@@ -1,6 +1,6 @@
 # Ploutos
 
-Open-source, local-first personal finance for Android and iOS, by Promethean Works.
+Open-source, local-first personal finance for Android and iOS, by Promethean Forge.
 
 - **All your accounts in one place:** checking, savings, credit cards, cash, loans, in any currency.
 - **Bank sync with your own keys:** Enable Banking for European banks (PSD2) and Plaid for the US,

@@ -6,7 +6,7 @@ Static site (plain HTML and CSS, no build step, no dependencies). Open `index.ht
 cd site && python3 -m http.server 8425
 ```
 
-Styled like the shared Promethean Works sites (Libre Baskerville headings, Greek meander dividers), in Ploutos dark gold.
+Styled like the shared Promethean Forge sites (Libre Baskerville headings, Greek meander dividers), in Ploutos dark gold.
 
 | File | Purpose |
 | --- | --- |

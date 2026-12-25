@@ -1,7 +1,7 @@
 # Ploutos implementation plan
 
 Ploutos (Πλοῦτος, the Greek god of wealth) is an open-source, local-first personal finance app for
-Android and iOS by Promethean Works. It tracks many bank, card and cash accounts, syncs banks with the
+Android and iOS by Promethean Forge. It tracks many bank, card and cash accounts, syncs banks with the
 user's own Enable Banking or Plaid keys, budgets with envelopes, and has an AI assistant that runs on
 the user's own LLM key. Licence: Apache-2.0.
 
@@ -96,7 +96,7 @@ Settings (keys, backup, rules, about) opens from the Home app bar.
 - Encrypted backup and restore to a file (share sheet / Files), plus CSV and OFX export.
 - App lock with biometrics.
 - iOS Universal Link for Plaid OAuth banks: Associated Domains entitlement (Apple Team ID) and an
-  `apple-app-site-association` file on the Promethean Works domain; set
+  `apple-app-site-association` file on the Promethean Forge domain; set
   `PlaidConnector.iosRedirectUri` and document the URI users register in their Plaid dashboard.
 - Release: Google Play, F-Droid (reproducible build), App Store / TestFlight; website on the
-  Promethean Works site.
+  Promethean Forge site.
