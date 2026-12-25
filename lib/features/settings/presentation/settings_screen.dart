@@ -44,7 +44,7 @@ class SettingsScreen extends StatelessWidget {
           child: ListTile(
             leading: const Icon(Icons.info_outline, color: PloutosColors.gold),
             title: const Text('About Ploutos'),
-            subtitle: const Text('Open source under the Apache License 2.0 · Promethean Works'),
+            subtitle: const Text('Open source under the Apache License 2.0 · Promethean Forge'),
             onTap: () => showLicensePage(context: context, applicationName: 'Ploutos'),
           ),
         ),

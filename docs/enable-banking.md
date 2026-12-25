@@ -12,7 +12,7 @@ Enable Banking application, so there is no Ploutos server between you and your b
 4. Under **Redirect URLs** add:
 
    ```text
-   https://promethean-works.github.io/ploutos/callback/
+   https://ploutos.prometheanforge.dev/callback/
    ```
 
    This static page only hands the bank's answer back to the Ploutos app on your phone

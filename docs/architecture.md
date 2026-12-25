@@ -100,7 +100,7 @@ update mode. See [plaid.md](plaid.md).
 
 Enable Banking flow: `startConnect` signs a JWT with the user's key, calls `POST /auth` and stores
 the pending `state` in the vault (it survives the app being killed while the user is in the bank
-app). The bank redirects to `site/callback/` (GitHub Pages), which opens
+app). The bank redirects to `site/callback/` (Cloudflare Pages), which opens
 `ploutos://callback/enable-banking?code&state`. `app_links` delivers the link (Flutter's own deep
 linking is disabled), and `completeConnect` checks `state`, creates the session, stores accounts and
 runs the first sync.

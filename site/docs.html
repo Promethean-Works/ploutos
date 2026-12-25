@@ -17,7 +17,7 @@
   <a class="l" href="#banks">Banks</a>
   <a class="l" href="#features">Features</a>
   <a class="l" href="#privacy">Privacy</a>
-  <a class="l" href="https://github.com/Promethean-Works/ploutos">GitHub</a>
+  <a class="l" href="https://github.com/PrometheanForgeStudio/ploutos">GitHub</a>
 </div></header>
 
 <main>
@@ -34,7 +34,7 @@
 <article class="doc">
 <section id="overview">
 <h2>Overview</h2>
-<p>Ploutos is open-source, local-first personal finance for Android and iOS, by Promethean Works. All your accounts in one place — checking, savings, credit cards, cash, loans, in any currency. Bank sync with your own Enable Banking (Europe, PSD2) or Plaid (US, Canada, UK) keys. Earned vs spent per category, envelope budgeting, and an AI assistant on your own LLM key. Encrypted database on your device, keys in the system keychain, no telemetry. <strong>There is no Ploutos server; your bank credentials never touch anyone but your bank.</strong></p>
+<p>Ploutos is open-source, local-first personal finance for Android and iOS, by Promethean Forge. All your accounts in one place — checking, savings, credit cards, cash, loans, in any currency. Bank sync with your own Enable Banking (Europe, PSD2) or Plaid (US, Canada, UK) keys. Earned vs spent per category, envelope budgeting, and an AI assistant on your own LLM key. Encrypted database on your device, keys in the system keychain, no telemetry. <strong>There is no Ploutos server; your bank credentials never touch anyone but your bank.</strong></p>
 <div class="shot"><img src="assets/ploutos-launch.png" alt="Ploutos app launch image" loading="lazy" width="800" height="800"></div>
 <div class="note">Licence: Apache License 2.0.</div>
 </section>
@@ -50,7 +50,7 @@
 
 <h3 id="build-run">Run</h3>
 <div class="cmd"><code>flutter pub get<br>dart run build_runner build --delete-conflicting-outputs<br>flutter analyze --no-fatal-infos<br>flutter test<br>flutter run</code></div>
-<p>Connect banks with your own keys: <a href="https://github.com/Promethean-Works/ploutos/blob/main/docs/enable-banking.md">Enable Banking</a> (Europe) or <a href="https://github.com/Promethean-Works/ploutos/blob/main/docs/plaid.md">Plaid</a> (US, Canada, UK). See <a href="https://github.com/Promethean-Works/ploutos/blob/main/docs/plan.md">docs/plan.md</a> for the roadmap and <a href="https://github.com/Promethean-Works/ploutos/blob/main/docs/architecture.md">docs/architecture.md</a> for the code layout.</p>
+<p>Connect banks with your own keys: <a href="https://github.com/PrometheanForgeStudio/ploutos/blob/main/docs/enable-banking.md">Enable Banking</a> (Europe) or <a href="https://github.com/PrometheanForgeStudio/ploutos/blob/main/docs/plaid.md">Plaid</a> (US, Canada, UK). See <a href="https://github.com/PrometheanForgeStudio/ploutos/blob/main/docs/plan.md">docs/plan.md</a> for the roadmap and <a href="https://github.com/PrometheanForgeStudio/ploutos/blob/main/docs/architecture.md">docs/architecture.md</a> for the code layout.</p>
 <div class="shot"><img src="assets/ploutos-icon.png" alt="Ploutos app icon" loading="lazy" width="512" height="512"></div>
 </section>
 
@@ -70,7 +70,7 @@
 <li>Let the browser generate the key pair. The private key downloads as a `.pem` file — keep it safe.</li>
 <li>Under <strong>Redirect URLs</strong> add:</li>
 </ol>
-<div class="cmd"><code>https://promethean-works.github.io/ploutos/callback/</code></div>
+<div class="cmd"><code>https://ploutos.prometheanforge.dev/callback/</code></div>
 <p>This static page only hands the bank's answer back to the Ploutos app on your phone (<a href="callback/index.html">source</a>). You can host that page anywhere else and use your own URL.</p>
 <ol start="5">
 <li>Production apps start inactive. Choose <strong>Activate by linking accounts</strong> and log in to your bank(s). The application is then active in restricted mode: it can read only the accounts you linked.</li>
@@ -130,8 +130,8 @@
 </main>
 
 <footer><div class="wrap">
-  <span>Ploutos, by <a href="https://promethean-works.github.io/website/">Promethean Works</a>. Apache License 2.0.</span>
-  <span><a href="index.html">Home</a> · <a href="callback/index.html">OAuth callback</a> · <a href="https://github.com/Promethean-Works/ploutos">GitHub</a> · <a href="https://github.com/Promethean-Works/ploutos/issues">Issues</a></span>
+  <span>Ploutos, by <a href="https://prometheanforge.dev/">Promethean Forge</a>. Apache License 2.0.</span>
+  <span><a href="index.html">Home</a> · <a href="callback/index.html">OAuth callback</a> · <a href="https://github.com/PrometheanForgeStudio/ploutos">GitHub</a> · <a href="https://github.com/PrometheanForgeStudio/ploutos/issues">Issues</a></span>
 </div></footer>
 <script src="star.js" defer></script>
 <script src="copy.js" defer></script>

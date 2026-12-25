@@ -59,7 +59,7 @@ class PlaidConnector {
   static const provider = 'plaid';
   static const androidPackageName = 'works.promethean.ploutos';
 
-  /// Universal Link for OAuth banks on iOS. Set once the Promethean Works
+  /// Universal Link for OAuth banks on iOS. Set once the Promethean Forge
   /// domain serves the apple-app-site-association file (see docs/plan.md).
   static const String? iosRedirectUri = null;
 

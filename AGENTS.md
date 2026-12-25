@@ -1,6 +1,6 @@
 # Ploutos
 
-Local-first personal finance app (Flutter, Android and iOS) by Promethean Works: many bank, card and cash accounts, bank sync with the user's own Enable Banking / Plaid keys, envelope budgeting, earned-vs-spent analytics, and an AI assistant on the user's own LLM key. Riverpod 3, go_router, Drift on SQLite3MultipleCiphers (encrypted). Apache-2.0. Public repo: `github.com/Promethean-Works/ploutos`. Instructions for every coding agent; loaded each session, so keep it short and read deeper docs only when the task needs them.
+Local-first personal finance app (Flutter, Android and iOS) by Promethean Forge: many bank, card and cash accounts, bank sync with the user's own Enable Banking / Plaid keys, envelope budgeting, earned-vs-spent analytics, and an AI assistant on the user's own LLM key. Riverpod 3, go_router, Drift on SQLite3MultipleCiphers (encrypted). Apache-2.0. Public repo: `github.com/PrometheanForgeStudio/ploutos`. Instructions for every coding agent; loaded each session, so keep it short and read deeper docs only when the task needs them.
 
 Layout: `lib/core/` (theme, router, providers, money, ids, key vault, Drift database, shared widgets), `lib/features/{accounts,banking,transactions,categories,rules,budget,analytics,assistant,settings}/` each with `data/`, `domain/`, `presentation/` as needed; `test/`, `docs/`, `site/` (GitHub Pages: website and the bank callback page).
 
